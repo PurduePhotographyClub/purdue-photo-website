@@ -1,3 +1,4 @@
+import PaginatedList from "@/components/dashboard/PaginatedList";
 import { useReducer } from "react";
 import useSWR from "swr";
 import { CheckCircle2, Edit3, Loader2, Send, Trash2, X } from "lucide-react";
@@ -214,13 +215,6 @@ export default function AdminDashboardUpdates() {
   return (
     <div className="space-y-8">
       <form id="dashboard-update-form" onSubmit={handleSubmit} className="relative w-full overflow-hidden border border-neutral-800 bg-neutral-950/80 p-5 shadow-2xl shadow-black/20">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.03]"
-          style={{
-            backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E\")",
-            backgroundRepeat: "repeat",
-          }}
-        />
         <div className="relative space-y-4">
           {editingUpdate && (
             <div className="flex items-center justify-between gap-3 border border-amber-900/50 bg-amber-950/10 px-3 py-2">
@@ -306,51 +300,55 @@ export default function AdminDashboardUpdates() {
             No dashboard updates have been sent yet.
           </p>
         ) : (
-          <div className="space-y-2">
-            {updates.map((item) => (
-              <article key={item.id} className="border border-neutral-800 bg-white/[0.02] p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-sm text-neutral-200">{item.title}</h3>
-                      {item.isActive ? (
-                        <span className="border border-green-900/70 bg-green-950/20 px-2 py-0.5 text-[8px] uppercase tracking-[0.14em] text-green-400">
-                          Current
+          <PaginatedList items={updates} label="Dashboard updates">
+            {(pageItems) => (
+              <div className="space-y-2">
+                {pageItems.map((item) => (
+                  <article key={item.id} className="border border-neutral-800 bg-white/[0.02] p-4">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="text-sm text-neutral-200">{item.title}</h3>
+                          {item.isActive ? (
+                            <span className="border border-green-900/70 bg-green-950/20 px-2 py-0.5 text-[8px] uppercase tracking-[0.14em] text-green-400">
+                              Current
+                            </span>
+                          ) : (
+                            <span className="border border-neutral-800 px-2 py-0.5 text-[8px] uppercase tracking-[0.14em] text-neutral-600">
+                              Archived
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-neutral-600">
+                          {new Date(item.createdAt).toLocaleString()} by {item.createdByName || "Staff"}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="border border-neutral-800 px-3 py-1 text-[9px] uppercase tracking-[0.14em] text-neutral-500">
+                          {item.dismissalCount} dismissed
                         </span>
-                      ) : (
-                        <span className="border border-neutral-800 px-2 py-0.5 text-[8px] uppercase tracking-[0.14em] text-neutral-600">
-                          Archived
-                        </span>
-                      )}
+                        <button type="button"
+                          onClick={() => startEditing(item)}
+                          className="flex items-center gap-1 border border-neutral-800 px-3 py-1 text-[9px] uppercase tracking-[0.14em] text-neutral-500 transition-colors hover:border-neutral-600 hover:text-neutral-200"
+                        >
+                          <Edit3 size={11} />
+                          Edit
+                        </button>
+                        <button type="button"
+                          onClick={() => dispatch({ type: "patch", value: { deleteTarget: item } })}
+                          className="flex items-center gap-1 border border-red-950/70 px-3 py-1 text-[9px] uppercase tracking-[0.14em] text-red-500 transition-colors hover:border-red-800 hover:text-red-400"
+                        >
+                          <Trash2 size={11} />
+                          Delete
+                        </button>
+                      </div>
                     </div>
-                    <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-neutral-600">
-                      {new Date(item.createdAt).toLocaleString()} by {item.createdByName || "Staff"}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="border border-neutral-800 px-3 py-1 text-[9px] uppercase tracking-[0.14em] text-neutral-500">
-                      {item.dismissalCount} dismissed
-                    </span>
-                    <button type="button"
-                      onClick={() => startEditing(item)}
-                      className="flex items-center gap-1 border border-neutral-800 px-3 py-1 text-[9px] uppercase tracking-[0.14em] text-neutral-500 transition-colors hover:border-neutral-600 hover:text-neutral-200"
-                    >
-                      <Edit3 size={11} />
-                      Edit
-                    </button>
-                    <button type="button"
-                      onClick={() => dispatch({ type: "patch", value: { deleteTarget: item } })}
-                      className="flex items-center gap-1 border border-red-950/70 px-3 py-1 text-[9px] uppercase tracking-[0.14em] text-red-500 transition-colors hover:border-red-800 hover:text-red-400"
-                    >
-                      <Trash2 size={11} />
-                      Delete
-                    </button>
-                  </div>
-                </div>
-                <MarkdownMessage value={item.message} className="mt-3 text-xs leading-5 text-neutral-400" />
-              </article>
-            ))}
-          </div>
+                    <MarkdownMessage value={item.message} className="mt-3 text-xs leading-5 text-neutral-400" />
+                  </article>
+                ))}
+              </div>
+            )}
+          </PaginatedList>
         )}
       </div>
 

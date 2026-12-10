@@ -1,3 +1,5 @@
+import { DASHBOARD_PAGE_SIZE } from "@/lib/dashboard-pagination";
+import DashboardPagination from "@/components/dashboard/DashboardPagination";
 import {
   useCallback,
   useEffect,
@@ -10,8 +12,6 @@ import {
   Camera,
   Check,
   CheckCheck,
-  ChevronLeft,
-  ChevronRight,
   Film,
   FlaskConical,
   Loader2,
@@ -48,7 +48,7 @@ interface NotificationsResponse {
 type FilterMode = "all" | "unread";
 type LoadState = "idle" | "loading" | "updating" | "error";
 
-const PER_PAGE = 8;
+const PER_PAGE = DASHBOARD_PAGE_SIZE;
 
 const categoryMeta: Record<NotificationCategory, {
   icon: typeof Bell;
@@ -481,7 +481,7 @@ function NotificationCenterHeader({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="grid grid-cols-2 border border-neutral-800">
+        <div role="group" aria-label="Notification filters" data-dashboard-tabs className="grid grid-cols-2 border border-neutral-800">
           {(["all", "unread"] as const).map((mode) => (
             <button
               key={mode}
@@ -535,34 +535,7 @@ function NotificationPagination({
   meta: NotificationsResponse["meta"];
   onPageChange: (page: number, filter: FilterMode) => Promise<void>;
 }) {
-  return (
-    <div className="mt-5 flex flex-col gap-3 border-t border-neutral-800 pt-5 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-[10px] uppercase tracking-[0.16em] text-neutral-600">
-        Page {meta.page} of {meta.totalPages} · {meta.total} total
-      </p>
-
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => void onPageChange(Math.max(1, meta.page - 1), filter)}
-          disabled={!meta.hasPreviousPage || isBusy}
-          className="inline-flex items-center gap-2 border border-neutral-800 px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-neutral-400 transition-colors hover:border-neutral-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <ChevronLeft size={13} aria-hidden="true" />
-          Previous
-        </button>
-        <button
-          type="button"
-          onClick={() => void onPageChange(Math.min(meta.totalPages, meta.page + 1), filter)}
-          disabled={!meta.hasNextPage || isBusy}
-          className="inline-flex items-center gap-2 border border-neutral-800 px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-neutral-400 transition-colors hover:border-neutral-700 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Next
-          <ChevronRight size={13} aria-hidden="true" />
-        </button>
-      </div>
-    </div>
-  );
+  return <DashboardPagination ariaLabel="Notification pagination" disabled={isBusy} page={meta.page} pageSize={meta.perPage} totalItems={meta.total} totalPages={meta.totalPages} onPageChange={page => void onPageChange(page, filter)} />;
 }
 
 function NotificationRow({

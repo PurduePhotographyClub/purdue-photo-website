@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
+const sharedPagerSource = await readFile(new URL("../src/components/dashboard/DashboardPagination.tsx", import.meta.url), "utf8");
+
 const publicGallerySource = await readFile(
   new URL("../src/components/Gallery.tsx", import.meta.url),
   "utf8",
@@ -28,7 +30,7 @@ const memberPreviewSource = await readFile(
 );
 
 test("member gallery pagination has reachable state and controls", () => {
-  assert.match(memberGallerySource, /const GALLERY_MANAGER_PAGE_SIZE = 15;/);
+  assert.match(memberGallerySource, /const GALLERY_MANAGER_PAGE_SIZE = DASHBOARD_PAGE_SIZE;/);
   assert.doesNotMatch(
     memberGallerySource,
     /\/api\/gallery\?mine=true&page=1&per_page=/,
@@ -38,16 +40,16 @@ test("member gallery pagination has reachable state and controls", () => {
     memberGallerySource,
     /\/api\/gallery\?mine=true&page=\$\{page\}&per_page=\$\{GALLERY_MANAGER_PAGE_SIZE\}/,
   );
-  assert.match(memberGallerySource, /aria-label="Member gallery pagination"/);
-  assert.match(memberGallerySource, />\s*Previous\s*</);
-  assert.match(memberGallerySource, />\s*Next\s*</);
-  assert.match(memberGallerySource, /aria-current=\{[^}]*["']page["']/);
+  assert.match(memberGallerySource, /ariaLabel="Member gallery pagination"/);
+  assert.match(sharedPagerSource, />\s*Previous\s*</);
+  assert.match(sharedPagerSource, />\s*Next\s*</);
+  assert.match(sharedPagerSource, /aria-current=\{[^}]*["']page["']/);
   assert.match(memberGallerySource, /setPage\(/);
-  assert.match(memberGallerySource, /role="status"/);
-  assert.match(memberGallerySource, /aria-live="polite"/);
+  assert.match(sharedPagerSource, /role="status"/);
+  assert.match(sharedPagerSource, /aria-live="polite"/);
   assert.match(
     memberGallerySource,
-    /Page \{meta\.page\} of \{meta\.totalPages\}/,
+    /page=\{meta\.page\}.*totalPages=\{meta\.totalPages\}/,
   );
 });
 
@@ -61,10 +63,10 @@ test("admin gallery pagination has reachable state and controls", () => {
     adminGallerySource,
     /\/api\/gallery\?page=\$\{page\}&per_page=\$\{ADMIN_GALLERY_PAGE_SIZE\}/,
   );
-  assert.match(adminGalleryPaginationSource, /aria-label="Admin gallery pagination"/);
-  assert.match(adminGalleryPaginationSource, />\s*Previous\s*</);
-  assert.match(adminGalleryPaginationSource, />\s*Next\s*</);
-  assert.match(adminGalleryPaginationSource, /aria-current=\{[^}]*["']page["']/);
+  assert.match(adminGalleryPaginationSource, /ariaLabel="Admin gallery pagination"/);
+  assert.match(sharedPagerSource, />\s*Previous\s*</);
+  assert.match(sharedPagerSource, />\s*Next\s*</);
+  assert.match(sharedPagerSource, /aria-current=\{[^}]*["']page["']/);
   assert.match(adminGallerySource, /setPage\(/);
 });
 

@@ -204,11 +204,11 @@ test("receipt controls expose searchable, sortable, and filterable state accessi
   assert.match(receiptSource, /Global receipt overview/);
   assert.match(receiptSource, /Matching filters/);
 
-  assert.match(receiptSource, /aria-label=["']Receipt pagination["']/);
-  assert.match(receiptSource, />\s*Previous\s*</);
-  assert.match(receiptSource, />\s*Next\s*</);
-  assert.match(receiptSource, /Page \{[^}]*page\} of \{[^}]*totalPages\}/);
-  assert.match(receiptSource, /aria-live=["']polite["']/);
+  assert.match(receiptSource, /ariaLabel=["']Receipt pagination["']/);
+  assert.match(receiptSource, /<DashboardPagination/);
+  assert.match(receiptSource, /page=\{meta\.page\}/);
+  assert.match(receiptSource, /totalPages=\{meta\.totalPages\}/);
+  assert.match(receiptSource, /disabled=\{loading\}/);
 });
 
 test("receipt settings support one exact sender and the two managed Discord roles", () => {

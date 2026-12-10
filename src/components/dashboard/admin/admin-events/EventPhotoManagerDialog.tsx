@@ -1,3 +1,4 @@
+import PaginatedList from "@/components/dashboard/PaginatedList";
 import { useState } from "react";
 import { ImagePlus, Loader2, Save, Trash2, Upload, X } from "lucide-react";
 import ModalDialog from "../../../ModalDialog";
@@ -76,17 +77,21 @@ export default function EventPhotoManagerDialog({ event, onClose }: EventPhotoMa
             ) : controller.photos.length === 0 ? (
               <p className="border border-neutral-800 p-5 text-xs text-neutral-500">No photos have been added to this event.</p>
             ) : (
-              <div className="grid gap-3 md:grid-cols-2">
-                {controller.photos.map((photo) => (
-                  <ManagedEventPhoto
-                    busy={controller.busyPhotoId === photo.id}
-                    key={photo.id}
-                    onDelete={() => void controller.deletePhoto(photo.id)}
-                    onSave={(caption) => controller.updateCaption(photo.id, caption)}
-                    photo={photo}
-                  />
-                ))}
-              </div>
+              <PaginatedList items={controller.photos} label="Event photos">
+                {(pageItems) => (
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {pageItems.map((photo) => (
+                      <ManagedEventPhoto
+                        busy={controller.busyPhotoId === photo.id}
+                        key={photo.id}
+                        onDelete={() => void controller.deletePhoto(photo.id)}
+                        onSave={(caption) => controller.updateCaption(photo.id, caption)}
+                        photo={photo}
+                      />
+                    ))}
+                  </div>
+                )}
+              </PaginatedList>
             )}
           </section>
         </div>

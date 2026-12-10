@@ -1,4 +1,5 @@
-export const ADMIN_RECEIPTS_PAGE_SIZE = 20;
+import { DASHBOARD_PAGE_SIZE } from "./dashboard-pagination.ts";
+export const ADMIN_RECEIPTS_PAGE_SIZE = DASHBOARD_PAGE_SIZE;
 
 const RECEIPT_CURRENCY_FORMATTER = new Intl.NumberFormat("en-US", {
   currency: "USD",

@@ -1,3 +1,4 @@
+import PaginatedList from "@/components/dashboard/PaginatedList";
 import { Archive, Edit3, ExternalLink, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { CompetitionPlacementBadge } from "@/components/CompetitionPlacementBadge";
 import {
@@ -152,42 +153,46 @@ export default function CompetitionList({
             </div>
 
             {results.length > 0 && (
-              <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
-                {results.map((result) => {
-                  const thumbnailUrl = result.thumbnailUrl ?? result.imageUrl;
-                  return (
-                    <div key={result.id} className="overflow-hidden border border-neutral-800 bg-black/20">
-                      <div className="overflow-hidden bg-neutral-900">
-                        <img
-                          src={thumbnailUrl}
-                          alt={result.entryTitle || "Competition result"}
-                          loading="lazy"
-                          decoding="async"
-                          width={getValidImageDimension(result.width)}
-                          height={getValidImageDimension(result.height)}
-                          sizes="(min-width: 768px) 33vw, 100vw"
-                          className="block h-auto w-full object-contain"
-                        />
-                      </div>
-                      <div className="flex items-end justify-between gap-3 p-3">
-                        <div className="min-w-0">
-                          <CompetitionPlacementBadge place={result.place} className="mb-1.5 text-[10px] uppercase tracking-[0.13em]" />
-                          <p className="truncate text-xs text-neutral-200">{result.entryTitle || "Untitled"}</p>
-                          <p className="mt-1 truncate text-[10px] text-neutral-500">{result.photographerName || "Unknown photographer"}</p>
+              <PaginatedList items={results} label="Competition results">
+                {(pageItems) => (
+                  <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+                    {pageItems.map((result) => {
+                      const thumbnailUrl = result.thumbnailUrl ?? result.imageUrl;
+                      return (
+                        <div key={result.id} className="overflow-hidden border border-neutral-800 bg-black/20">
+                          <div className="overflow-hidden bg-neutral-900">
+                            <img
+                              src={thumbnailUrl}
+                              alt={result.entryTitle || "Competition result"}
+                              loading="lazy"
+                              decoding="async"
+                              width={getValidImageDimension(result.width)}
+                              height={getValidImageDimension(result.height)}
+                              sizes="(min-width: 768px) 33vw, 100vw"
+                              className="block h-auto w-full object-contain"
+                            />
+                          </div>
+                          <div className="flex items-end justify-between gap-3 p-3">
+                            <div className="min-w-0">
+                              <CompetitionPlacementBadge place={result.place} className="mb-1.5 text-[10px] uppercase tracking-[0.13em]" />
+                              <p className="truncate text-xs text-neutral-200">{result.entryTitle || "Untitled"}</p>
+                              <p className="mt-1 truncate text-[10px] text-neutral-500">{result.photographerName || "Unknown photographer"}</p>
+                            </div>
+                            <button
+                              type="button"
+                              aria-label={`Edit ${placeLabel(result.place)} result`}
+                              onClick={() => onResultEdit(competition.id, result)}
+                              className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-neutral-400 transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-neutral-400"
+                            >
+                              <Edit3 size={14} />
+                            </button>
+                          </div>
                         </div>
-                        <button
-                          type="button"
-                          aria-label={`Edit ${placeLabel(result.place)} result`}
-                          onClick={() => onResultEdit(competition.id, result)}
-                          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center text-neutral-400 transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-neutral-400"
-                        >
-                          <Edit3 size={14} />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </PaginatedList>
             )}
           </article>
         );

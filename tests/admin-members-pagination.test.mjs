@@ -18,10 +18,11 @@ const [adminMembersContainerSource, adminMembersListSource] = await Promise.all(
     "utf8",
   ),
 ]);
-const adminMembersSource = `${adminMembersContainerSource}\n${adminMembersListSource}`;
+const sharedPagerSource = await readFile(new URL("../src/components/dashboard/DashboardPagination.tsx", import.meta.url), "utf8");
+const adminMembersSource = `${adminMembersContainerSource}\n${adminMembersListSource}\n${sharedPagerSource}`;
 
 test("admin member page responses normalize bounded metadata and legacy fallbacks", () => {
-  assert.equal(ADMIN_MEMBERS_PAGE_SIZE, 20);
+  assert.equal(ADMIN_MEMBERS_PAGE_SIZE, 10);
   assert.deepEqual(
     normalizeAdminMembersPage({
       members: [{ id: "member-2" }],
@@ -84,11 +85,11 @@ test("admin member list requests one server-filtered page and exposes accessible
   assert.match(adminMembersContainerSource, /method: "POST"/);
   assert.match(adminMembersContainerSource, /JSON\.stringify\(\{ search \}\)/);
   assert.match(adminMembersSource, /ADMIN_MEMBERS_PAGE_SIZE/);
-  assert.match(adminMembersSource, /aria-label="Member list pagination"/);
+  assert.match(adminMembersSource, /ariaLabel="Member list pagination"/);
   assert.match(adminMembersSource, />\s*Previous\s*</);
   assert.match(adminMembersSource, />\s*Next\s*</);
   assert.match(adminMembersSource, /aria-current=\{[^}]*"page"/);
-  assert.match(adminMembersSource, /Page \{meta\.page\} of \{meta\.totalPages\}/);
+  assert.match(adminMembersSource, /Page \{page\} of \{totalPages\}/);
   assert.match(adminMembersSource, /setPage\(1\)/);
   assert.doesNotMatch(
     adminMembersSource,

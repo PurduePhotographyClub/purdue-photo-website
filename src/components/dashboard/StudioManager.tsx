@@ -1,3 +1,4 @@
+import PaginatedList from "@/components/dashboard/PaginatedList";
 import { useEffect, useMemo, useReducer, useRef } from "react";
 import useSWR from "swr";
 import {
@@ -650,6 +651,7 @@ function StudioTabs({ activeTab, onChange }: StudioTabsProps) {
   return (
     <div
       aria-label="Studio manager views"
+      data-dashboard-tabs
       className="flex flex-wrap gap-1 border-b border-neutral-800"
       role="group"
     >
@@ -1037,16 +1039,20 @@ function StudioRequestHistory({
       {sortedRequests.length === 0 ? (
         <p className="text-xs text-neutral-700">No studio requests yet.</p>
       ) : (
-        <div className="space-y-2">
-          {sortedRequests.map((request) => (
-            <StudioRequestCard
-              busy={busyAction === `cancel:${request.id}`}
-              key={request.id}
-              request={request}
-              onCancel={onCancel}
-            />
-          ))}
-        </div>
+        <PaginatedList items={sortedRequests} label="Your studio requests">
+          {(pageItems) => (
+            <div className="space-y-2">
+              {pageItems.map((request) => (
+                <StudioRequestCard
+                  busy={busyAction === `cancel:${request.id}`}
+                  key={request.id}
+                  request={request}
+                  onCancel={onCancel}
+                />
+              ))}
+            </div>
+          )}
+        </PaginatedList>
       )}
     </section>
   );

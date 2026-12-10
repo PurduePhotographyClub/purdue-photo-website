@@ -1,3 +1,4 @@
+import PaginatedList from "@/components/dashboard/PaginatedList";
 import { useMemo, useReducer } from "react";
 import useSWR from "swr";
 import { CheckCircle2, Edit3, ExternalLink, Film, Image as ImageIcon, Loader2, Plus, Save, Trash2, X } from "lucide-react";
@@ -413,7 +414,7 @@ function MerchProductList({
           <h2 className="text-[10px] uppercase tracking-[0.22em] text-neutral-500">Products</h2>
           <p className="mt-1 text-[10px] text-neutral-700">{products.length} total</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div role="group" aria-label="Product categories" data-dashboard-tabs className="flex flex-wrap gap-2">
           {[
             { id: "all", name: "All" },
             ...categories.map((category) => ({ id: category.id, name: category.name })),
@@ -422,6 +423,7 @@ function MerchProductList({
               key={item.id}
               type="button"
               onClick={() => onFilterChange(item.id)}
+              aria-pressed={filter === item.id}
               className={`border px-3 py-1.5 text-[9px] uppercase tracking-[0.14em] transition-colors ${
                 filter === item.id
                   ? "border-neutral-200 bg-white text-black"
@@ -439,61 +441,65 @@ function MerchProductList({
           No merch products yet.
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {filteredProducts.map((product) => {
-            const ProductIcon = getProductIcon(product.category, product.categoryName);
+        <PaginatedList items={filteredProducts} label="Merch products" resetKey={filter}>
+          {(pageItems) => (
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {pageItems.map((product) => {
+                const ProductIcon = getProductIcon(product.category, product.categoryName);
 
-            return (
-              <article key={product.id} className="border border-neutral-800 bg-white/[0.02]">
-                <div className="grid grid-cols-[96px_1fr] gap-4 p-3">
-                  <div className="aspect-square overflow-hidden bg-neutral-900">
-                    {product.imageR2Key ? (
-                      <img src={getMerchImageUrl(product.imageR2Key)} alt={product.name} className="h-full w-full object-cover" />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center">
-                        <ProductIcon size={28} className="text-neutral-700" />
+                return (
+                  <article key={product.id} className="border border-neutral-800 bg-white/[0.02]">
+                    <div className="grid grid-cols-[96px_1fr] gap-4 p-3">
+                      <div className="aspect-square overflow-hidden bg-neutral-900">
+                        {product.imageR2Key ? (
+                          <img src={getMerchImageUrl(product.imageR2Key)} alt={product.name} className="h-full w-full object-cover" />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center">
+                            <ProductIcon size={28} className="text-neutral-700" />
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <div className="mb-2 flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h3 className="truncate text-sm text-neutral-200">{product.name}</h3>
-                        <p className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-neutral-600">{product.categoryName} · {product.price}</p>
+                        <div className="mb-2 flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <h3 className="truncate text-sm text-neutral-200">{product.name}</h3>
+                            <p className="mt-0.5 text-[10px] uppercase tracking-[0.14em] text-neutral-600">{product.categoryName} · {product.price}</p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => onEdit(product)}
+                            className={iconButtonClass}
+                            aria-label={`Edit ${product.name}`}
+                            title="Edit product"
+                          >
+                            <Edit3 size={13} />
+                          </button>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          <span className={`border px-2 py-0.5 text-[8px] uppercase tracking-[0.12em] ${
+                            product.isActive
+                              ? "border-green-900/70 text-green-400"
+                              : "border-neutral-800 text-neutral-600"
+                          }`}>
+                            {product.isActive ? "Published" : "Hidden"}
+                          </span>
+                          {product.isFeatured && (
+                            <span className="border border-neutral-700 px-2 py-0.5 text-[8px] uppercase tracking-[0.12em] text-neutral-400">
+                              Featured
+                            </span>
+                          )}
+                          <span className="border border-neutral-800 px-2 py-0.5 text-[8px] uppercase tracking-[0.12em] text-neutral-500">
+                            {product.status.replace("_", " ")}
+                          </span>
+                        </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => onEdit(product)}
-                        className={iconButtonClass}
-                        aria-label={`Edit ${product.name}`}
-                        title="Edit product"
-                      >
-                        <Edit3 size={13} />
-                      </button>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      <span className={`border px-2 py-0.5 text-[8px] uppercase tracking-[0.12em] ${
-                        product.isActive
-                          ? "border-green-900/70 text-green-400"
-                          : "border-neutral-800 text-neutral-600"
-                      }`}>
-                        {product.isActive ? "Published" : "Hidden"}
-                      </span>
-                      {product.isFeatured && (
-                        <span className="border border-neutral-700 px-2 py-0.5 text-[8px] uppercase tracking-[0.12em] text-neutral-400">
-                          Featured
-                        </span>
-                      )}
-                      <span className="border border-neutral-800 px-2 py-0.5 text-[8px] uppercase tracking-[0.12em] text-neutral-500">
-                        {product.status.replace("_", " ")}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </PaginatedList>
       )}
     </div>
   );

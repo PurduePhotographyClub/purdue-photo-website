@@ -1,3 +1,4 @@
+import { DASHBOARD_PAGE_SIZE } from "@/lib/dashboard-pagination";
 import { useMemo, useReducer, useState, type Dispatch, type SetStateAction } from "react";
 import useSWR from "swr";
 import { Search, X } from "lucide-react";
@@ -25,7 +26,7 @@ import AdminGalleryPagination from "./AdminGalleryPagination";
 import AdminGalleryPhotoPreviewModal from "./AdminGalleryPhotoPreviewModal";
 import type { AdminGalleryPhoto } from "./admin-gallery-types";
 
-const ADMIN_GALLERY_PAGE_SIZE = 60;
+const ADMIN_GALLERY_PAGE_SIZE = DASHBOARD_PAGE_SIZE;
 const ADMIN_GALLERY_SWR_OPTIONS = {
   ...PUBLIC_API_SWR_OPTIONS,
   keepPreviousData: false,

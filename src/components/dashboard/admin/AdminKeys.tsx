@@ -1,3 +1,4 @@
+import PaginatedList from "@/components/dashboard/PaginatedList";
 import { useMemo, useReducer } from "react";
 import useSWR from "swr";
 import { Search, Eye, EyeOff, Trash2, X, Copy, Check } from "lucide-react";
@@ -237,6 +238,7 @@ function AdminKeyFilters({
 }
 
 interface AdminKeysTableProps {
+  paginationKey: string;
   copiedId: string | null;
   filtered: Key[];
   onCopy: (key: Key) => void;
@@ -244,98 +246,102 @@ interface AdminKeysTableProps {
   showKeys: boolean;
 }
 
-function AdminKeysTable({ copiedId, filtered, onCopy, onDelete, showKeys }: AdminKeysTableProps) {
+function AdminKeysTable({ copiedId, filtered, onCopy, onDelete, showKeys, paginationKey }: AdminKeysTableProps) {
   return (
-    <div className="border border-neutral-800 overflow-x-auto">
-      <table className="w-full text-left">
-        <thead>
-          <tr className="border-b border-neutral-800 bg-white/[0.02]">
-            <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Key</th>
-            <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Tier</th>
-            <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Status</th>
-            <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Assigned / Used By</th>
-            <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Expires</th>
-            <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filtered.map((k) => {
-            const status = getKeyStatus(k);
-            return (
-              <tr key={k.id} className="border-b border-neutral-800/50 hover:bg-white/[0.01] transition-colors">
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <code className="text-xs text-neutral-300 font-mono">
-                      {showKeys ? k.key : maskKey(k.key)}
-                    </code>
-                    <button type="button"
-                      onClick={() => onCopy(k)}
-                      aria-label="Copy activation key"
-                      className="text-neutral-600 hover:text-neutral-400 transition-colors"
-                      title="Copy key"
-                    >
-                      {copiedId === k.id ? <Check size={12} className="text-green-400" /> : <Copy size={12} />}
-                    </button>
-                  </div>
-                  <p className="text-[9px] text-neutral-700 mt-0.5">
-                    Created {formatDate(k.createdAt)}
-                    {k.createdByDiscordId !== "admin-manual" && ` · via ${k.createdByDiscordId}`}
-                  </p>
-                </td>
-                <td className="px-4 py-3">
-                  <span className={`text-[9px] tracking-wider uppercase px-2 py-0.5 border ${roleStyle[k.tier] || "text-neutral-400 border-neutral-700"}`}>
-                    {k.tier}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <span className={`text-[9px] tracking-wider uppercase px-2 py-0.5 border inline-block ${statusStyle[status]}`}>
-                    {status}
-                  </span>
-                  {k.usedAt && (
-                    <p className="text-[9px] text-neutral-600 mt-0.5">
-                      {formatDateTime(k.usedAt)}
-                    </p>
-                  )}
-                </td>
-                <td className="px-4 py-3">
-                  {k.usedByName ? (
-                    <div>
-                      <p className="text-xs text-neutral-300">{k.usedByName}</p>
-                      <p className="text-[9px] text-neutral-600">{k.usedByEmail}</p>
-                      <p className="text-[9px] text-blue-400/60">Used</p>
-                    </div>
-                  ) : k.assignedToName ? (
-                    <div>
-                      <p className="text-xs text-neutral-300">{k.assignedToName}</p>
-                      <p className="text-[9px] text-neutral-600">{k.assignedToEmail}</p>
-                      <p className="text-[9px] text-amber-400/60">Assigned</p>
-                    </div>
-                  ) : (
-                    <span className="text-[10px] text-neutral-700">None</span>
-                  )}
-                </td>
-                <td className="px-4 py-3">
-                  <p className="text-[10px] text-neutral-500">{formatDateTime(k.expiresAt)}</p>
-                </td>
-                <td className="px-4 py-3">
-                  <button type="button"
-                    onClick={() => onDelete(k)}
-                    aria-label="Delete activation key"
-                    className="text-neutral-600 hover:text-red-400 transition-colors"
-                    title="Delete key"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </td>
+    <PaginatedList items={filtered} label="Activation keys" resetKey={paginationKey}>
+      {(pageItems) => (
+        <div className="border border-neutral-800 overflow-x-auto">
+          <table className="w-full text-left">
+            <thead>
+              <tr className="border-b border-neutral-800 bg-white/[0.02]">
+                <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Key</th>
+                <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Tier</th>
+                <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Status</th>
+                <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Assigned / Used By</th>
+                <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Expires</th>
+                <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Actions</th>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      {filtered.length === 0 && (
-        <p className="text-xs text-neutral-600 text-center py-8">No keys match your filters.</p>
+            </thead>
+            <tbody>
+              {pageItems.map((k) => {
+                const status = getKeyStatus(k);
+                return (
+                  <tr key={k.id} className="border-b border-neutral-800/50 hover:bg-white/[0.01] transition-colors">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <code className="text-xs text-neutral-300 font-mono">
+                          {showKeys ? k.key : maskKey(k.key)}
+                        </code>
+                        <button type="button"
+                          onClick={() => onCopy(k)}
+                          aria-label="Copy activation key"
+                          className="text-neutral-600 hover:text-neutral-400 transition-colors"
+                          title="Copy key"
+                        >
+                          {copiedId === k.id ? <Check size={12} className="text-green-400" /> : <Copy size={12} />}
+                        </button>
+                      </div>
+                      <p className="text-[9px] text-neutral-700 mt-0.5">
+                        Created {formatDate(k.createdAt)}
+                        {k.createdByDiscordId !== "admin-manual" && ` · via ${k.createdByDiscordId}`}
+                      </p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className={`text-[9px] tracking-wider uppercase px-2 py-0.5 border ${roleStyle[k.tier] || "text-neutral-400 border-neutral-700"}`}>
+                        {k.tier}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className={`text-[9px] tracking-wider uppercase px-2 py-0.5 border inline-block ${statusStyle[status]}`}>
+                        {status}
+                      </span>
+                      {k.usedAt && (
+                        <p className="text-[9px] text-neutral-600 mt-0.5">
+                          {formatDateTime(k.usedAt)}
+                        </p>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      {k.usedByName ? (
+                        <div>
+                          <p className="text-xs text-neutral-300">{k.usedByName}</p>
+                          <p className="text-[9px] text-neutral-600">{k.usedByEmail}</p>
+                          <p className="text-[9px] text-blue-400/60">Used</p>
+                        </div>
+                      ) : k.assignedToName ? (
+                        <div>
+                          <p className="text-xs text-neutral-300">{k.assignedToName}</p>
+                          <p className="text-[9px] text-neutral-600">{k.assignedToEmail}</p>
+                          <p className="text-[9px] text-amber-400/60">Assigned</p>
+                        </div>
+                      ) : (
+                        <span className="text-[10px] text-neutral-700">None</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="text-[10px] text-neutral-500">{formatDateTime(k.expiresAt)}</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <button type="button"
+                        onClick={() => onDelete(k)}
+                        aria-label="Delete activation key"
+                        className="text-neutral-600 hover:text-red-400 transition-colors"
+                        title="Delete key"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {filtered.length === 0 && (
+            <p className="text-xs text-neutral-600 text-center py-8">No keys match your filters.</p>
+          )}
+        </div>
       )}
-    </div>
+    </PaginatedList>
   );
 }
 
@@ -533,6 +539,7 @@ export default function AdminKeys() {
       </p>
 
       <AdminKeysTable
+        paginationKey={JSON.stringify([search, statusFilter, roleFilter])}
         copiedId={copiedId}
         filtered={filtered}
         onCopy={copyKey}

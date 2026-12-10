@@ -1,3 +1,4 @@
+import DashboardPagination from "@/components/dashboard/DashboardPagination";
 import { Loader2, Plus } from "lucide-react";
 import CompetitionEditorPanel from "./competitions/CompetitionEditorPanel";
 import CompetitionList from "./competitions/CompetitionList";
@@ -36,7 +37,6 @@ export default function AdminCompetitions() {
     memberQuery,
     members,
     metadataError,
-    pageNumbers,
     refreshCompetitions,
     requestDelete,
     retryDiscordSync,
@@ -122,23 +122,8 @@ export default function AdminCompetitions() {
         />
       )}
 
-      {competitionPage && competitionPage.meta.totalPages > 1 && (
-        <nav aria-label="Admin competition pagination" className="flex flex-wrap items-center justify-center gap-2">
-          <button type="button" disabled={!competitionPage.meta.hasPreviousPage} onClick={() => handlePageChange(competitionPage.meta.page - 1)} className="min-h-11 border border-neutral-800 px-4 text-[10px] uppercase tracking-wider text-neutral-400 disabled:opacity-30">Previous</button>
-          {pageNumbers.map((pageNumber) => (
-            <button
-              type="button"
-              key={pageNumber}
-              aria-label={`Go to admin competition page ${pageNumber}`}
-              aria-current={pageNumber === competitionPage.meta.page ? "page" : undefined}
-              onClick={() => handlePageChange(pageNumber)}
-              className={`min-h-11 min-w-11 border px-3 text-xs ${pageNumber === competitionPage.meta.page ? "border-white text-white" : "border-neutral-800 text-neutral-500"}`}
-            >
-              {pageNumber}
-            </button>
-          ))}
-          <button type="button" disabled={!competitionPage.meta.hasNextPage} onClick={() => handlePageChange(competitionPage.meta.page + 1)} className="min-h-11 border border-neutral-800 px-4 text-[10px] uppercase tracking-wider text-neutral-400 disabled:opacity-30">Next</button>
-        </nav>
+      {competitionPage && competitionPage.meta.total > 0 && (
+        <DashboardPagination ariaLabel="Admin competition pagination" disabled={isLoading} page={competitionPage.meta.page} pageSize={competitionPage.meta.perPage} totalItems={competitionPage.meta.total} totalPages={competitionPage.meta.totalPages} onPageChange={handlePageChange} />
       )}
 
       {uploadingFor && activeResultCompetition && (

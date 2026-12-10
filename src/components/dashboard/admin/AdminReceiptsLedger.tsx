@@ -1,3 +1,4 @@
+import DashboardPagination from "@/components/dashboard/DashboardPagination";
 import {
   AlertTriangle,
   ChevronDown,
@@ -58,11 +59,6 @@ function humanize(value: string) {
     .replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-function getVisiblePageNumbers(page: number, totalPages: number) {
-  return Array.from(new Set([1, page - 1, page, page + 1, totalPages]))
-    .filter((pageNumber) => pageNumber >= 1 && pageNumber <= totalPages)
-    .sort((first, second) => first - second);
-}
 
 export default function AdminReceiptsLedger({
   filters,
@@ -72,7 +68,6 @@ export default function AdminReceiptsLedger({
   page,
 }: AdminReceiptsLedgerProps) {
   const { meta, receipts, summary } = page;
-  const pageNumbers = getVisiblePageNumbers(meta.page, meta.totalPages);
 
   return (
     <section aria-busy={loading} className="space-y-4">
@@ -246,52 +241,8 @@ export default function AdminReceiptsLedger({
         </div>
       )}
 
-      {meta.totalPages > 1 && (
-        <nav
-          aria-label="Receipt pagination"
-          className="flex flex-wrap items-center justify-center gap-2 border-t border-neutral-800 pt-4"
-        >
-          <p
-            aria-live="polite"
-            className="w-full pb-1 text-center text-[10px] uppercase tracking-[0.18em] text-neutral-600"
-            role="status"
-          >
-            Page {meta.page} of {meta.totalPages}
-          </p>
-          <button
-            className="min-h-11 border border-neutral-800 px-4 text-[10px] uppercase tracking-wider text-neutral-400 transition-colors hover:border-neutral-600 hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-neutral-400 disabled:cursor-not-allowed disabled:opacity-30"
-            disabled={loading || !meta.hasPreviousPage}
-            onClick={() => onPageChange(meta.page - 1)}
-            type="button"
-          >
-            Previous
-          </button>
-          {pageNumbers.map((pageNumber) => (
-            <button
-              aria-current={pageNumber === meta.page ? "page" : undefined}
-              aria-label={`Go to receipt page ${pageNumber}`}
-              className={`min-h-11 min-w-11 border px-3 text-xs transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-neutral-400 ${
-                pageNumber === meta.page
-                  ? "border-white text-white"
-                  : "border-neutral-800 text-neutral-500 hover:border-neutral-600 hover:text-white"
-              }`}
-              disabled={loading}
-              key={pageNumber}
-              onClick={() => onPageChange(pageNumber)}
-              type="button"
-            >
-              {pageNumber}
-            </button>
-          ))}
-          <button
-            className="min-h-11 border border-neutral-800 px-4 text-[10px] uppercase tracking-wider text-neutral-400 transition-colors hover:border-neutral-600 hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-neutral-400 disabled:cursor-not-allowed disabled:opacity-30"
-            disabled={loading || !meta.hasNextPage}
-            onClick={() => onPageChange(meta.page + 1)}
-            type="button"
-          >
-            Next
-          </button>
-        </nav>
+      {meta.total > 0 && (
+        <DashboardPagination ariaLabel="Receipt pagination" disabled={loading} page={meta.page} pageSize={meta.perPage} totalItems={meta.total} totalPages={meta.totalPages} onPageChange={onPageChange} />
       )}
     </section>
   );

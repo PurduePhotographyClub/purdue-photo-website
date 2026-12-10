@@ -1,3 +1,4 @@
+import { DASHBOARD_PAGE_SIZE } from "@/lib/dashboard-pagination";
 import { useDeferredValue, useEffect, useReducer, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import useSWR from "swr";
 import {
@@ -43,7 +44,7 @@ import {
   type ResultFormState,
 } from "./types";
 
-const ADMIN_COMPETITIONS_PAGE_SIZE = 12;
+const ADMIN_COMPETITIONS_PAGE_SIZE = DASHBOARD_PAGE_SIZE;
 const COMPETITION_MEMBER_SEARCH_PAGE_SIZE = 30;
 const ADMIN_COMPETITIONS_SWR_OPTIONS = {
   ...PUBLIC_API_SWR_OPTIONS,
@@ -144,11 +145,6 @@ function appendCompetitionResultImages(
   form.append("thumbnail", images.thumbnail, images.thumbnail.name);
 }
 
-function getVisiblePageNumbers(page: number, totalPages: number) {
-  return Array.from(new Set([1, page - 1, page, page + 1, totalPages]))
-    .filter((pageNumber) => pageNumber >= 1 && pageNumber <= totalPages)
-    .sort((first, second) => first - second);
-}
 
 export function useAdminCompetitions() {
   const [page, setPage] = useState(1);
@@ -241,9 +237,6 @@ export function useAdminCompetitions() {
 
   const competitions = competitionPage?.competitions ?? [];
   const activeResultCompetition = competitions.find((competition) => competition.id === uploadingFor);
-  const pageNumbers = competitionPage
-    ? getVisiblePageNumbers(competitionPage.meta.page, competitionPage.meta.totalPages)
-    : [];
   const inputClass = "min-h-11 w-full border border-neutral-800 bg-transparent px-3 py-2.5 text-sm text-neutral-100 placeholder:text-neutral-500 focus:border-neutral-500 focus:outline-none [color-scheme:dark]";
 
   const revokeResultPreviewUrl = () => {
@@ -578,7 +571,6 @@ export function useAdminCompetitions() {
     memberQuery,
     members,
     metadataError,
-    pageNumbers,
     refreshCompetitions,
     requestDelete,
     retryDiscordSync,

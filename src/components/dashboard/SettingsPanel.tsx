@@ -1,3 +1,4 @@
+import PaginatedList from "@/components/dashboard/PaginatedList";
 import { useReducer, type KeyboardEvent } from "react";
 import useSWR from "swr";
 import { authClient } from "@/lib/auth-client";
@@ -166,7 +167,7 @@ function SettingsTabs({ activeTab, onTabChange }: SettingsTabsProps) {
   };
 
   return (
-    <div role="tablist" aria-label="Account settings" className="flex border-b border-neutral-800 mb-8 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+    <div role="tablist" aria-label="Account settings" data-dashboard-tabs className="flex border-b border-neutral-800 mb-8 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
       {settingsTabs.map((tab, index) => (
         <button type="button"
           key={tab.id}
@@ -174,6 +175,7 @@ function SettingsTabs({ activeTab, onTabChange }: SettingsTabsProps) {
           role="tab"
           aria-controls="settings-active-panel"
           aria-selected={activeTab === tab.id}
+          data-dashboard-tab-tone={tab.id === "danger" ? "danger" : undefined}
           tabIndex={activeTab === tab.id ? 0 : -1}
           onClick={() => onTabChange(tab.id)}
           onKeyDown={(event) => moveTabFocus(event, index)}
@@ -411,26 +413,30 @@ function SecurityPanel({
         </p>
 
         {passkeys.length > 0 && (
-          <div className="space-y-2 mb-4">
-            {passkeys.map((passkey) => (
-              <div key={passkey.id} className="flex items-center justify-between bg-neutral-900 border border-neutral-800 px-4 py-3">
-                <div>
-                  <p className="text-sm text-neutral-300">{passkey.name || "Unnamed passkey"}</p>
-                  {passkey.createdAt && (
-                    <p className="text-[10px] text-neutral-600 mt-0.5">
-                      Added {new Date(passkey.createdAt).toLocaleDateString()}
-                    </p>
-                  )}
-                </div>
-                <button type="button"
-                  onClick={() => onDeletePasskey(passkey.id)}
-                  className="text-[10px] tracking-[0.15em] uppercase text-red-400 hover:text-red-300 transition-colors"
-                >
-                  Remove
-                </button>
+          <PaginatedList items={passkeys} label="Passkeys">
+            {(pageItems) => (
+              <div className="space-y-2 mb-4">
+                {pageItems.map((passkey) => (
+                  <div key={passkey.id} className="flex items-center justify-between bg-neutral-900 border border-neutral-800 px-4 py-3">
+                    <div>
+                      <p className="text-sm text-neutral-300">{passkey.name || "Unnamed passkey"}</p>
+                      {passkey.createdAt && (
+                        <p className="text-[10px] text-neutral-600 mt-0.5">
+                          Added {new Date(passkey.createdAt).toLocaleDateString()}
+                        </p>
+                      )}
+                    </div>
+                    <button type="button"
+                      onClick={() => onDeletePasskey(passkey.id)}
+                      className="text-[10px] tracking-[0.15em] uppercase text-red-400 hover:text-red-300 transition-colors"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            )}
+          </PaginatedList>
         )}
 
         <div className="space-y-3">

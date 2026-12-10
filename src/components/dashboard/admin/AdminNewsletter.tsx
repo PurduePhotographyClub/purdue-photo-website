@@ -1,3 +1,4 @@
+import PaginatedList from "@/components/dashboard/PaginatedList";
 import useSWR from "swr";
 import { fetchJson, PUBLIC_API_SWR_OPTIONS } from "@/lib/http";
 
@@ -31,17 +32,21 @@ export default function AdminNewsletter() {
         </a>
       </div>
 
-      <div className="space-y-2">
-        {data.subscribers.map((s) => (
-          <div key={s.id} className="bg-white/[0.02] border border-neutral-800 p-3 flex items-center justify-between">
-            <p className="text-sm text-neutral-300">{s.email}</p>
-            <div className="flex items-center gap-3">
-              <span className="text-[10px] text-neutral-600 capitalize">{s.source}</span>
-              <span className="text-[10px] text-neutral-700">{new Date(s.subscribedAt).toLocaleDateString()}</span>
-            </div>
+      <PaginatedList items={data.subscribers} label="Newsletter subscribers">
+        {(pageItems) => (
+          <div className="space-y-2">
+            {pageItems.map((s) => (
+              <div key={s.id} className="bg-white/[0.02] border border-neutral-800 p-3 flex items-center justify-between">
+                <p className="text-sm text-neutral-300">{s.email}</p>
+                <div className="flex items-center gap-3">
+                  <span className="text-[10px] text-neutral-600 capitalize">{s.source}</span>
+                  <span className="text-[10px] text-neutral-700">{new Date(s.subscribedAt).toLocaleDateString()}</span>
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
-      </div>
+        )}
+      </PaginatedList>
     </div>
   );
 }

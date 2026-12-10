@@ -1,3 +1,4 @@
+import PaginatedList from "@/components/dashboard/PaginatedList";
 import { useReducer } from "react";
 import useSWR from "swr";
 import {
@@ -67,10 +68,11 @@ interface AdminDarkroomTabsProps {
 
 function AdminDarkroomTabs({ activeTab, pendingCount, onTabChange }: AdminDarkroomTabsProps) {
   return (
-    <div className="flex gap-1 border-b border-neutral-800">
+    <div role="group" aria-label="Darkroom management views" data-dashboard-tabs className="flex flex-wrap gap-1 border-b border-neutral-800">
       {(["requests", "schedule", "credits"] as const).map((tab) => (
         <button type="button"
           key={tab}
+          aria-pressed={activeTab === tab}
           onClick={() => onTabChange(tab)}
           className={`px-5 py-2.5 text-[10px] tracking-[0.15em] uppercase transition-colors border-b-2 -mb-px ${
             activeTab === tab
@@ -104,39 +106,43 @@ function FilmRequestsPanel({ pendingRequests, resolvedRequests, onResolve }: Fil
         {pendingRequests.length === 0 ? (
           <p className="text-xs text-neutral-700">No pending requests.</p>
         ) : (
-          <div className="space-y-2">
-            {pendingRequests.map((req) => (
-              <div key={req.id} className="bg-white/[0.02] border border-neutral-800 p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm text-neutral-200">{req.userName}</span>
-                    <span className="text-[10px] text-neutral-600">{req.userEmail}</span>
+          <PaginatedList items={pendingRequests} label="Pending film requests">
+            {(pageItems) => (
+              <div className="space-y-2">
+                {pageItems.map((req) => (
+                  <div key={req.id} className="bg-white/[0.02] border border-neutral-800 p-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm text-neutral-200">{req.userName}</span>
+                        <span className="text-[10px] text-neutral-600">{req.userEmail}</span>
+                      </div>
+                      <div className="flex gap-2">
+                        <button type="button"
+                          onClick={() => onResolve(req.id, "fulfill")}
+                          className="px-3 py-1.5 text-[10px] tracking-wider uppercase bg-green-900/20 border border-green-800 text-green-400 hover:bg-green-900/40 transition-colors"
+                        >
+                          Accept
+                        </button>
+                        <button type="button"
+                          onClick={() => onResolve(req.id, "deny")}
+                          className="px-3 py-1.5 text-[10px] tracking-wider uppercase bg-red-900/20 border border-red-800 text-red-400 hover:bg-red-900/40 transition-colors"
+                        >
+                          Deny
+                        </button>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="text-xs text-neutral-400">{req.rollsRequested} roll{req.rollsRequested !== 1 ? "s" : ""} requested</span>
+                      <span className="text-[10px] text-neutral-700">{new Date(req.createdAt).toLocaleDateString()}</span>
+                    </div>
+                    {req.reason && (
+                      <p className="text-[10px] text-neutral-500 mt-1">Reason: {req.reason}</p>
+                    )}
                   </div>
-                  <div className="flex gap-2">
-                    <button type="button"
-                      onClick={() => onResolve(req.id, "fulfill")}
-                      className="px-3 py-1.5 text-[10px] tracking-wider uppercase bg-green-900/20 border border-green-800 text-green-400 hover:bg-green-900/40 transition-colors"
-                    >
-                      Accept
-                    </button>
-                    <button type="button"
-                      onClick={() => onResolve(req.id, "deny")}
-                      className="px-3 py-1.5 text-[10px] tracking-wider uppercase bg-red-900/20 border border-red-800 text-red-400 hover:bg-red-900/40 transition-colors"
-                    >
-                      Deny
-                    </button>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-xs text-neutral-400">{req.rollsRequested} roll{req.rollsRequested !== 1 ? "s" : ""} requested</span>
-                  <span className="text-[10px] text-neutral-700">{new Date(req.createdAt).toLocaleDateString()}</span>
-                </div>
-                {req.reason && (
-                  <p className="text-[10px] text-neutral-500 mt-1">Reason: {req.reason}</p>
-                )}
+                ))}
               </div>
-            ))}
-          </div>
+            )}
+          </PaginatedList>
         )}
       </div>
 
@@ -145,30 +151,34 @@ function FilmRequestsPanel({ pendingRequests, resolvedRequests, onResolve }: Fil
           <p className="text-[9px] tracking-[0.3em] uppercase text-neutral-600 mb-4">
             Resolved ({resolvedRequests.length})
           </p>
-          <div className="space-y-2">
-            {resolvedRequests.map((req) => (
-              <div key={req.id} className="bg-white/[0.02] border border-neutral-800 p-4">
-                <div className="flex items-center justify-between mb-1">
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm text-neutral-300">{req.userName}</span>
-                    <span className="text-xs text-neutral-500">{req.rollsRequested} roll{req.rollsRequested !== 1 ? "s" : ""}</span>
-                    <span className={`text-[9px] px-1.5 py-0.5 border uppercase tracking-wider ${
-                      req.status === "fulfilled"
-                        ? "border-green-800 text-green-400 bg-green-900/20"
-                        : "border-red-800 text-red-400 bg-red-900/20"
-                    }`}>
-                      {req.status === "fulfilled" ? "accepted" : req.status}
-                    </span>
+          <PaginatedList items={resolvedRequests} label="Resolved film requests">
+            {(pageItems) => (
+              <div className="space-y-2">
+                {pageItems.map((req) => (
+                  <div key={req.id} className="bg-white/[0.02] border border-neutral-800 p-4">
+                    <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center gap-3">
+                        <span className="text-sm text-neutral-300">{req.userName}</span>
+                        <span className="text-xs text-neutral-500">{req.rollsRequested} roll{req.rollsRequested !== 1 ? "s" : ""}</span>
+                        <span className={`text-[9px] px-1.5 py-0.5 border uppercase tracking-wider ${
+                          req.status === "fulfilled"
+                            ? "border-green-800 text-green-400 bg-green-900/20"
+                            : "border-red-800 text-red-400 bg-red-900/20"
+                        }`}>
+                          {req.status === "fulfilled" ? "accepted" : req.status}
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-neutral-700">
+                        {req.resolvedAt ? new Date(req.resolvedAt).toLocaleDateString() : ""}
+                      </span>
+                    </div>
+                    {req.reason && <p className="text-[10px] text-neutral-600">Reason: {req.reason}</p>}
+                    {req.adminNote && <p className="text-[10px] text-neutral-500 italic">Note: {req.adminNote}</p>}
                   </div>
-                  <span className="text-[10px] text-neutral-700">
-                    {req.resolvedAt ? new Date(req.resolvedAt).toLocaleDateString() : ""}
-                  </span>
-                </div>
-                {req.reason && <p className="text-[10px] text-neutral-600">Reason: {req.reason}</p>}
-                {req.adminNote && <p className="text-[10px] text-neutral-500 italic">Note: {req.adminNote}</p>}
+                ))}
               </div>
-            ))}
-          </div>
+            )}
+          </PaginatedList>
         </div>
       )}
     </div>
@@ -245,25 +255,28 @@ function RollCreditsPanel({
         {credits.length === 0 ? (
           <p className="text-xs text-neutral-700">No roll credits found.</p>
         ) : (
-          <div className="space-y-2">
-            {credits
-              .toSorted((a, b) => a.userName.localeCompare(b.userName))
-              .map((c) => (
-                <div key={c.userId} className="bg-white/[0.02] border border-neutral-800 p-4 flex items-center justify-between">
-                  <div>
-                    <span className="text-sm text-neutral-200">{c.userName}</span>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className={`text-sm font-medium ${c.remaining <= 3 ? "text-red-400" : c.remaining <= 5 ? "text-amber-400" : "text-neutral-200"}`}>
-                      {c.remaining} rolls
-                    </span>
-                    <span className="text-[10px] text-neutral-700">
-                      Updated {new Date(c.updatedAt).toLocaleDateString()}
-                    </span>
-                  </div>
-                </div>
-              ))}
-          </div>
+          <PaginatedList items={credits .toSorted((a, b) => a.userName.localeCompare(b.userName))} label="Member roll credits">
+            {(pageItems) => (
+              <div className="space-y-2">
+                {pageItems
+                  .map((c) => (
+                    <div key={c.userId} className="bg-white/[0.02] border border-neutral-800 p-4 flex items-center justify-between">
+                      <div>
+                        <span className="text-sm text-neutral-200">{c.userName}</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className={`text-sm font-medium ${c.remaining <= 3 ? "text-red-400" : c.remaining <= 5 ? "text-amber-400" : "text-neutral-200"}`}>
+                          {c.remaining} rolls
+                        </span>
+                        <span className="text-[10px] text-neutral-700">
+                          Updated {new Date(c.updatedAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            )}
+          </PaginatedList>
         )}
       </div>
     </div>

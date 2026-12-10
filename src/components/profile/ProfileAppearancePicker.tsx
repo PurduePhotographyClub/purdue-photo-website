@@ -127,7 +127,7 @@ function DecorationPreview({ decoration }: { decoration: ProfileDecoration }) {
 function PalettePreview({ palette }: { palette: ProfilePalette }) {
   const swatch = PALETTE_SWATCHES[palette];
   return (
-    <span className={`flex h-10 items-center gap-2 border p-2 ${swatch.border} ${swatch.surface}`}>
+    <span data-profile-palette-preview className={`flex h-10 items-center gap-2 border p-2 ${swatch.border} ${swatch.surface}`}>
       <i className={`block size-4 rounded-full ${swatch.accent}`} />
       <i className={`block h-1.5 w-1/2 ${swatch.accent}`} />
     </span>
@@ -139,7 +139,7 @@ function PaletteModePreview({ mode, palette }: { mode: ProfilePaletteMode; palet
   const surfaceClass = mode === "background-accent" ? swatch.surface : "bg-neutral-950";
   const borderClass = mode === "background-accent" ? swatch.border : "border-neutral-700";
   return (
-    <span className={`flex h-12 items-center gap-2 border p-2 ${borderClass} ${surfaceClass}`}>
+    <span data-profile-palette-preview className={`flex h-12 items-center gap-2 border p-2 ${borderClass} ${surfaceClass}`}>
       <i className={`block size-5 rounded-full ${swatch.accent}`} />
       <i className="flex flex-1 flex-col gap-1">
         <b className={`block h-1.5 w-2/3 ${swatch.accent}`} />

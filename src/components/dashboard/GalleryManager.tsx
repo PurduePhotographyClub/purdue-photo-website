@@ -1,3 +1,5 @@
+import { DASHBOARD_PAGE_SIZE } from "@/lib/dashboard-pagination";
+import DashboardPagination from "@/components/dashboard/DashboardPagination";
 import {
   useEffect,
   useReducer,
@@ -61,7 +63,7 @@ import {
 } from "@/lib/gallery-images";
 import { createKeyedStateSetter, keyedStateReducer } from "@/lib/reducer-state";
 
-const GALLERY_MANAGER_PAGE_SIZE = 15;
+const GALLERY_MANAGER_PAGE_SIZE = DASHBOARD_PAGE_SIZE;
 const EMPTY_GALLERY_PHOTOS: GalleryPhoto[] = [];
 const GALLERY_INPUT_CLASS =
   "w-full px-4 py-3 bg-white/[0.02] border border-neutral-800 text-sm text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-600 transition-colors";
@@ -76,60 +78,14 @@ async function fetchGalleryPhotos(url: string) {
   return normalizeGalleryPageForUrl<GalleryPhoto>(data, url, GALLERY_MANAGER_PAGE_SIZE);
 }
 
-function getVisiblePageNumbers(page: number, totalPages: number) {
-  return Array.from(new Set([1, page - 1, page, page + 1, totalPages]))
-    .filter((pageNumber) => pageNumber >= 1 && pageNumber <= totalPages)
-    .sort((first, second) => first - second);
-}
 
 interface GalleryManagerPaginationProps {
   meta: GalleryPage<GalleryPhoto>["meta"];
   onPageChange: (page: number) => void;
-  pageNumbers: number[];
 }
 
-function GalleryManagerPagination({
-  meta,
-  onPageChange,
-  pageNumbers,
-}: GalleryManagerPaginationProps) {
-  if (meta.totalPages <= 1) return null;
-
-  return (
-    <nav aria-label="Member gallery pagination" className="flex flex-wrap items-center justify-center gap-2">
-      <p role="status" aria-live="polite" className="w-full text-center text-[10px] uppercase tracking-[0.2em] text-neutral-600">
-        Page {meta.page} of {meta.totalPages}
-      </p>
-      <button
-        type="button"
-        disabled={!meta.hasPreviousPage}
-        onClick={() => onPageChange(meta.page - 1)}
-        className="min-h-11 border border-neutral-800 px-4 text-[10px] uppercase tracking-wider text-neutral-400 disabled:opacity-30"
-      >
-        Previous
-      </button>
-      {pageNumbers.map((pageNumber) => (
-        <button
-          type="button"
-          key={pageNumber}
-          aria-label={`Go to member gallery page ${pageNumber}`}
-          aria-current={pageNumber === meta.page ? "page" : undefined}
-          onClick={() => onPageChange(pageNumber)}
-          className={`min-h-11 min-w-11 border px-3 text-xs ${pageNumber === meta.page ? "border-white text-white" : "border-neutral-800 text-neutral-500"}`}
-        >
-          {pageNumber}
-        </button>
-      ))}
-      <button
-        type="button"
-        disabled={!meta.hasNextPage}
-        onClick={() => onPageChange(meta.page + 1)}
-        className="min-h-11 border border-neutral-800 px-4 text-[10px] uppercase tracking-wider text-neutral-400 disabled:opacity-30"
-      >
-        Next
-      </button>
-    </nav>
-  );
+function GalleryManagerPagination({ meta, onPageChange }: GalleryManagerPaginationProps) {
+  return <DashboardPagination ariaLabel="Member gallery pagination" page={meta.page} pageSize={meta.perPage} totalItems={meta.total} totalPages={meta.totalPages} onPageChange={onPageChange} />;
 }
 
 interface GalleryManagerState {
@@ -324,6 +280,9 @@ function GalleryUploadPanel({
             </div>
           )}
         </div>
+            role="switch"
+            aria-checked={showName}
+            data-gallery-name-switch
         <div className="flex items-center gap-3 cursor-pointer group">
           <button
             type="button"
@@ -433,6 +392,7 @@ function GalleryPhotoGrid({
                   (e.target as HTMLImageElement).style.display = "none";
                   (e.target as HTMLImageElement).parentElement!.classList.add("min-h-[120px]");
                 }}
+                data-gallery-pin
               />
               <button
                 type="button"
@@ -449,7 +409,7 @@ function GalleryPhotoGrid({
               >
                 {pinningId === photo.id ? "Saving" : <>{isPinned ? "Unpin" : "Pin"}</>}
               </button>
-              <div className="absolute inset-0 flex items-end bg-black/60 p-3 pb-14 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+              <div data-gallery-overlay className="absolute inset-0 flex items-end bg-black/60 p-3 pb-14 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                 <div className="flex-1 min-w-0">
                   {photo.title && (
                     <p className="text-xs text-white truncate">{photo.title}</p>
@@ -647,9 +607,6 @@ export default function GalleryManager({ userRole, userTier }: Props) {
   );
   const photos = galleryPage?.photos ?? EMPTY_GALLERY_PHOTOS;
   const pinState = getProfilePinState(galleryPage?.meta.profilePinnedCount);
-  const pageNumbers = galleryPage
-    ? getVisiblePageNumbers(galleryPage.meta.page, galleryPage.meta.totalPages)
-    : [];
   const replacePreview = (nextPreview: string | null) => {
     if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
     previewUrlRef.current = nextPreview;
@@ -934,7 +891,6 @@ export default function GalleryManager({ userRole, userTier }: Props) {
         <GalleryManagerPagination
           meta={galleryPage.meta}
           onPageChange={handlePageChange}
-          pageNumbers={pageNumbers}
         />
       )}
 

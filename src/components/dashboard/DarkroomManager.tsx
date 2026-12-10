@@ -1,3 +1,4 @@
+import PaginatedList from "@/components/dashboard/PaginatedList";
 import {
   useReducer,
   useEffect,
@@ -858,29 +859,40 @@ function RollCreditsBanner({ activeTab, credits, onRequestRolls }: RollCreditsBa
   if (credits === null) return null;
 
   return (
-    <div className={`flex items-center justify-between p-5 border ${
-      credits <= 3 ? "border-red-800 bg-red-900/10" : credits <= 5 ? "border-amber-800 bg-amber-900/10" : "border-neutral-800 bg-white/[0.02]"
-    }`}>
-      <div className="flex items-center gap-4">
-        <div>
-          <p className="text-[9px] tracking-[0.3em] uppercase text-neutral-600 mb-1">Roll Credits</p>
-          <p className={`text-3xl font-light ${
-            credits <= 3 ? "text-red-400" : credits <= 5 ? "text-amber-400" : "text-neutral-100"
-          }`} style={{ fontFamily: "'Playfair Display', serif" }}>{credits}</p>
-        </div>
-        <p className="text-[10px] text-neutral-600">
-          {credits <= 3 ? "Running low, request more rolls below" : credits <= 5 ? "Consider requesting more before you run out": ""}
+    <section aria-label="Roll credits" className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-4 border border-neutral-800 bg-neutral-950/50 p-4 sm:p-5 lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-5">
+      <div
+        aria-label={`${credits} roll credits remaining`}
+        className={`flex size-16 items-center justify-center border text-3xl font-bold leading-none tabular-nums ${
+          credits <= 3 ? "border-red-500/50 bg-red-900/10 text-red-400" : "border-neutral-700 bg-neutral-900/50 text-neutral-100"
+        }`}
+      >
+        {credits}
+      </div>
+      <div className="min-w-0">
+        <h2 className="mb-1 text-[10px] uppercase tracking-[0.2em] text-neutral-500">Roll Credits</h2>
+        <p className={`text-sm font-bold ${credits <= 3 ? "text-red-400" : "text-neutral-100"}`}>
+          {credits <= 0 ? "No rolls remaining" : credits <= 5 ? "Low balance" : "Rolls available"}
+        </p>
+        <p className="mt-1 text-xs leading-relaxed text-neutral-500">
+          {credits <= 5
+            ? activeTab === "requests"
+              ? "Use the form below to request more rolls."
+              : "Request more rolls before your next development."
+            : "Ready to log your next development."}
         </p>
       </div>
       {credits <= 5 && activeTab !== "requests" && (
         <button type="button"
           onClick={onRequestRolls}
-          className="px-4 py-2 text-[10px] tracking-[0.15em] uppercase border border-neutral-700 text-neutral-400 hover:border-white hover:text-white transition-colors"
+          className="col-span-2 inline-flex min-h-11 items-center justify-center gap-3 border border-white bg-white px-4 py-2.5 text-[10px] uppercase tracking-[0.15em] text-black transition-colors hover:bg-neutral-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-400 lg:col-span-1"
         >
           Request Rolls
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="size-4 shrink-0">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6 6 6-6 6" />
+          </svg>
         </button>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -892,10 +904,11 @@ interface DarkroomTabsProps {
 
 function DarkroomTabs({ activeTab, hasPendingRequest, onSelectTab }: DarkroomTabsProps) {
   return (
-    <div className="flex flex-wrap gap-1 border-b border-neutral-800">
+    <div role="group" aria-label="Darkroom views" data-dashboard-tabs className="flex flex-wrap gap-1 border-b border-neutral-800">
       {(["logs", "schedule", "requests"] as const).map((tab) => (
         <button type="button"
           key={tab}
+          aria-pressed={activeTab === tab}
           onClick={() => onSelectTab(tab)}
           className={`px-5 py-2.5 text-[10px] tracking-[0.15em] uppercase transition-colors border-b-2 -mb-px ${
             activeTab === tab
@@ -998,11 +1011,15 @@ function FilmRequestsPanel({
         {filmRequests.length === 0 ? (
           <p className="text-xs text-neutral-700">No film requests yet.</p>
         ) : (
-          <div className="space-y-2">
-            {filmRequests.map((req) => (
-              <FilmRequestCard key={req.id} request={req} />
-            ))}
-          </div>
+          <PaginatedList items={filmRequests} label="Your film requests">
+            {(pageItems) => (
+              <div className="space-y-2">
+                {pageItems.map((req) => (
+                  <FilmRequestCard key={req.id} request={req} />
+                ))}
+              </div>
+            )}
+          </PaginatedList>
         )}
       </div>
     </div>
@@ -1345,7 +1362,7 @@ function DevelopmentLogPanel({
             </button>
           </div>
           <div>
-            <label htmlFor="DarkroomManager-push-pull" className="block text-[10px] tracking-wider uppercase text-neutral-600 mb-1.5">Push/Pull (half-stops)</label>
+            <label htmlFor="DarkroomManager-push-pull" className="block text-[10px] tracking-wider uppercase text-neutral-600 mb-1.5">Push/Pull (stops)</label>
             <div className="flex items-center gap-3">
               <input id="DarkroomManager-push-pull" type="range" min={-5} max={5} value={pushPull} onChange={(e) => onPushPullChange(parseInt(e.target.value))} className="flex-1 accent-neutral-400" />
               <span className={`text-sm w-8 text-center ${pushPull === 0 ? "text-neutral-600" : pushPull > 0 ? "text-green-400" : "text-blue-400"}`}>
@@ -1523,33 +1540,37 @@ function RecentDevelopmentLogs({ currentUserId, recentLogs, userRole, onEditLog,
       {recentLogs.length === 0 ? (
         <p className="text-xs text-neutral-700">No development logs yet.</p>
       ) : (
-        <div className="space-y-2">
-          {recentLogs.map((log) => (
-            <div key={log.id} className="bg-white/[0.02] border border-neutral-800 p-4 flex items-center gap-4">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-sm text-neutral-200">{log.filmStockName || "No assigned"}</span>
-                  <span className="text-[9px] px-1.5 py-0.5 border border-neutral-800 text-neutral-500">{log.process || "No assigned"}</span>
-                  <span className="text-[10px] text-neutral-400">{log.format}</span>
-                  <span className="text-[10px] text-neutral-400">×{log.rollCount}</span>
-                  {log.expired && <span className="text-[10px] text-amber-500">Expired</span>}
-                  {log.pushPull !== 0 && <span className="text-[10px] text-neutral-400">{log.pushPull > 0 ? `+${log.pushPull}` : log.pushPull}</span>}
+        <PaginatedList items={recentLogs} label="Development logs">
+          {(pageItems) => (
+            <div className="space-y-2">
+              {pageItems.map((log) => (
+                <div key={log.id} className="bg-white/[0.02] border border-neutral-800 p-4 flex items-center gap-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm text-neutral-200">{log.filmStockName || "No assigned"}</span>
+                      <span className="text-[9px] px-1.5 py-0.5 border border-neutral-800 text-neutral-500">{log.process || "No assigned"}</span>
+                      <span className="text-[10px] text-neutral-400">{log.format}</span>
+                      <span className="text-[10px] text-neutral-400">×{log.rollCount}</span>
+                      {log.expired && <span className="text-[10px] text-amber-500">Expired</span>}
+                      {log.pushPull !== 0 && <span className="text-[10px] text-neutral-400">{log.pushPull > 0 ? `+${log.pushPull}` : log.pushPull}</span>}
+                    </div>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-[12px] text-neutral-400">{log.userName}</span>
+                      <span className="text-[12px] text-neutral-400">·</span>
+                      <span className="text-[12px] text-neutral-400">{new Date(log.createdAt).toLocaleDateString()}</span>
+                    </div>
+                  </div>
+                  {(userRole === "admin" || userRole === "officer" || log.userId === currentUserId) && (
+                    <div className="flex items-center gap-3 flex-shrink-0">
+                      <button type="button" onClick={() => onEditLog(log)} className="text-[10px] text-neutral-400 hover:text-white transition-colors">Edit</button>
+                      <button type="button" onClick={() => onDeleteLog(log.id)} className="text-[10px] text-red-200 hover:text-red-400 transition-colors">Delete</button>
+                    </div>
+                  )}
                 </div>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-[12px] text-neutral-400">{log.userName}</span>
-                  <span className="text-[12px] text-neutral-400">·</span>
-                  <span className="text-[12px] text-neutral-400">{new Date(log.createdAt).toLocaleDateString()}</span>
-                </div>
-              </div>
-              {(userRole === "admin" || userRole === "officer" || log.userId === currentUserId) && (
-                <div className="flex items-center gap-3 flex-shrink-0">
-                  <button type="button" onClick={() => onEditLog(log)} className="text-[10px] text-neutral-400 hover:text-white transition-colors">Edit</button>
-                  <button type="button" onClick={() => onDeleteLog(log.id)} className="text-[10px] text-red-200 hover:text-red-400 transition-colors">Delete</button>
-                </div>
-              )}
+              ))}
             </div>
-          ))}
-        </div>
+          )}
+        </PaginatedList>
       )}
     </div>
   );

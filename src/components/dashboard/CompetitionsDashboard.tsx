@@ -1,4 +1,8 @@
+import { useState } from "react";
 import useSWR from "swr";
+import DashboardPagination from "./DashboardPagination";
+import { DASHBOARD_PAGE_SIZE } from "@/lib/dashboard-pagination";
+import { normalizeCompetitionPageForUrl, type CompetitionPage } from "@/lib/competition-data";
 import { ExternalLink, Trophy } from "lucide-react";
 import { fetchJson, PUBLIC_API_SWR_OPTIONS } from "@/lib/http";
 import { getCompetitionDiscordUrl, STATUS_LABELS } from "@/lib/competition-discord";
@@ -20,9 +24,18 @@ interface Competition {
   discordForumChannelId: string | null;
 }
 
+async function fetchCompetitionPage(url: string) {
+  return normalizeCompetitionPageForUrl<Competition>(await fetchJson<unknown>(url), url, DASHBOARD_PAGE_SIZE);
+}
+
 export default function CompetitionsDashboard() {
-  const { data, error, isLoading } = useSWR<Competition[]>("/api/competitions", fetchJson, PUBLIC_API_SWR_OPTIONS);
-  const competitions = data || [];
+  const [page, setPage] = useState(1);
+  const { data, error, isLoading } = useSWR<CompetitionPage<Competition>>(
+    `/api/competitions?format=page&page=${page}&per_page=${DASHBOARD_PAGE_SIZE}`,
+    fetchCompetitionPage,
+    PUBLIC_API_SWR_OPTIONS,
+  );
+  const competitions = data?.competitions ?? [];
 
 
   return (
@@ -80,6 +93,17 @@ export default function CompetitionsDashboard() {
                     className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 border border-neutral-800 px-4 text-[10px] uppercase tracking-[0.15em] text-neutral-400 transition-colors hover:border-neutral-600 hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-neutral-400 md:w-auto"
                   >
                     Results <Trophy size={12} />
+      {data && !error && (
+        <DashboardPagination
+          ariaLabel="Member competition pagination"
+          disabled={isLoading}
+          page={data.meta.page}
+          pageSize={data.meta.perPage}
+          totalItems={data.meta.total}
+          totalPages={data.meta.totalPages}
+          onPageChange={setPage}
+        />
+      )}
                   </a>
                 ) : null}
               </div>

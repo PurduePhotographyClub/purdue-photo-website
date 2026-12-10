@@ -2,9 +2,10 @@
 @import './tailwind.css';
 @import './theme.css';
 
-/* Dashboard dark-mode contrast floor */
+/* Dashboard contrast tokens */
 .dashboard-shell {
-  color-scheme: dark;
+  --dashboard-color-scheme: dark;
+  color-scheme: var(--dashboard-color-scheme);
   --dashboard-surface: rgba(255, 255, 255, 0.055);
   --dashboard-surface-strong: rgba(255, 255, 255, 0.08);
   --dashboard-border: rgba(255, 255, 255, 0.18);
@@ -39,7 +40,7 @@
 .dashboard-shell input,
 .dashboard-shell select,
 .dashboard-shell textarea {
-  color-scheme: dark;
+  color-scheme: var(--dashboard-color-scheme);
 }
 
 .dashboard-shell input[type='file'] {

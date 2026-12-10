@@ -1,3 +1,4 @@
+import PaginatedList from "@/components/dashboard/PaginatedList";
 import { useState, type FormEvent } from "react";
 import {
   AlertTriangle,
@@ -177,24 +178,28 @@ function EventsList({
   }
 
   return (
-    <div className="space-y-2">
-      {events.map((event) => (
-        <EventRow
-          actionLabel={getEventDiscordActionLabel(event, now)}
-          canDelete={canDelete}
-          canManagePhotos={canManagePhotos}
-          event={event}
-          key={event.id}
-          now={now}
-          onBeginEdit={onBeginEdit}
-          onManagePhotos={onManagePhotos}
-          onRequestDelete={onRequestDelete}
-          onSync={onSync}
-          syncBusy={syncBusy}
-          syncing={syncingId === event.id}
-        />
-      ))}
-    </div>
+    <PaginatedList items={events} label="Events">
+      {(pageItems) => (
+        <div className="space-y-2">
+          {pageItems.map((event) => (
+            <EventRow
+              actionLabel={getEventDiscordActionLabel(event, now)}
+              canDelete={canDelete}
+              canManagePhotos={canManagePhotos}
+              event={event}
+              key={event.id}
+              now={now}
+              onBeginEdit={onBeginEdit}
+              onManagePhotos={onManagePhotos}
+              onRequestDelete={onRequestDelete}
+              onSync={onSync}
+              syncBusy={syncBusy}
+              syncing={syncingId === event.id}
+            />
+          ))}
+        </div>
+      )}
+    </PaginatedList>
   );
 }
 
