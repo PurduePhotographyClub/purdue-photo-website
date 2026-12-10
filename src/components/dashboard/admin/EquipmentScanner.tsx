@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useRef, useState } from "react";
 import useSWR from "swr";
+import { CLUB_TIME_ZONE, clubDateTimeInputToUtcIso, toClubDateTimeLocalValue } from "@/lib/club-time";
 import {
   fetchApi,
   fetchJson,
@@ -74,9 +75,7 @@ export default function EquipmentScanner({ onCompleted }: EquipmentScannerProps)
   const borrowerSearchUrl = walkUpCheckout && !selectedBorrower && deferredBorrowerQuery.length >= 2
     ? `/api/equipment/scan?search=${encodeURIComponent(deferredBorrowerQuery)}`
     : null;
-  const minimumDueDate = new Date(Date.now() + 24 * 60 * 60 * 1_000)
-    .toISOString()
-    .slice(0, 10);
+  const minimumDueDate = toClubDateTimeLocalValue(new Date(Date.now() + 60_000));
   const {
     data: borrowerData,
     error: borrowerLoadError,
@@ -115,7 +114,15 @@ export default function EquipmentScanner({ onCompleted }: EquipmentScannerProps)
       return;
     }
     if (action === "checkout" && walkUpCheckout && (!selectedBorrower || !dueDate)) {
-      setError("Select a borrower and due date for walk-up checkout.");
+      setError("Select a borrower and return date and time for walk-up checkout.");
+      return;
+    }
+
+    const checkoutDueDate = action === "checkout" && dueDate
+      ? clubDateTimeInputToUtcIso(dueDate)
+      : null;
+    if (action === "checkout" && dueDate && (!checkoutDueDate || Date.parse(checkoutDueDate) <= Date.now())) {
+      setError("Choose a valid future return date and time in Eastern time.");
       return;
     }
 
@@ -128,8 +135,9 @@ export default function EquipmentScanner({ onCompleted }: EquipmentScannerProps)
           action,
           barcode: cleanBarcode,
           ...(action === "checkout" && walkUpCheckout && selectedBorrower
-            ? { borrowerId: selectedBorrower.id, dueDate }
+            ? { borrowerId: selectedBorrower.id }
             : {}),
+          ...(checkoutDueDate ? { dueDate: checkoutDueDate } : {}),
         }),
         headers: { "Content-Type": "application/json" },
         method: "POST",
@@ -146,6 +154,7 @@ export default function EquipmentScanner({ onCompleted }: EquipmentScannerProps)
       const data = await readJson<ScanResponse>(response);
       setResult(data);
       setBarcode("");
+      if (!walkUpCheckout) setDueDate("");
       onCompleted();
     } catch {
       setError("The scan could not reach the equipment service. Try again.");
@@ -206,8 +215,8 @@ export default function EquipmentScanner({ onCompleted }: EquipmentScannerProps)
                 Use this when the borrower does not already have an approved request.
               </p>
 
-              {walkUpCheckout && (
-                <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_12rem]">
+              <div className={`mt-4 grid gap-4 ${walkUpCheckout ? "lg:grid-cols-2" : ""}`}>
+                {walkUpCheckout && (
                   <div>
                     <label className="block space-y-2">
                       <span className="text-[10px] uppercase tracking-[0.16em] text-neutral-500">Borrower</span>
@@ -249,20 +258,29 @@ export default function EquipmentScanner({ onCompleted }: EquipmentScannerProps)
                       </div>
                     )}
                   </div>
+                )}
 
-                  <label className="block space-y-2">
-                    <span className="text-[10px] uppercase tracking-[0.16em] text-neutral-500">Due date</span>
-                    <input
-                      aria-label="Walk-up checkout due date"
-                      type="date"
-                      value={dueDate}
-                      min={minimumDueDate}
-                      onChange={(event) => setDueDate(event.target.value)}
-                      className={fieldClass}
-                    />
-                  </label>
-                </div>
-              )}
+                <label className="block space-y-2">
+                  <span className="text-[10px] uppercase tracking-[0.16em] text-neutral-500">
+                    {walkUpCheckout ? "Return date and time (Eastern)" : "Override return date and time (Eastern, optional)"}
+                  </span>
+                  <input
+                    aria-label="Checkout return date and time"
+                    type="datetime-local"
+                    required={walkUpCheckout}
+                    disabled={busy}
+                    value={dueDate}
+                    min={minimumDueDate}
+                    onChange={(event) => setDueDate(event.target.value)}
+                    className={fieldClass}
+                  />
+                  {!walkUpCheckout && (
+                    <span className="block text-xs leading-relaxed text-neutral-500">
+                      Leave blank to keep the member’s requested return time.
+                    </span>
+                  )}
+                </label>
+              </div>
             </div>
           )}
 
@@ -309,7 +327,7 @@ export default function EquipmentScanner({ onCompleted }: EquipmentScannerProps)
                 <span className="text-xs text-neutral-500">{result.loan.borrowerName}</span>
                 {result.loan.dueDate && (
                   <span className="text-xs text-neutral-500">
-                    Due {new Date(result.loan.dueDate).toLocaleDateString()}
+                    Due {new Date(result.loan.dueDate).toLocaleString("en-US", { timeZone: CLUB_TIME_ZONE, dateStyle: "medium", timeStyle: "short" })} Eastern
                   </span>
                 )}
               </div>
