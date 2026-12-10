@@ -473,7 +473,7 @@ function BorrowEquipmentModal({
           )}
 
           {!isPersonalGear && (
-            <FormField label="Requested return date and time (Eastern)" hint="Choose when you will return the equipment. Staff can adjust this at checkout.">
+            <FormField label="Requested return date and time (Eastern)">
               <input
                 aria-label="Requested return date and time (Eastern)"
                 type="datetime-local"
