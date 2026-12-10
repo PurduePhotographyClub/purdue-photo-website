@@ -21,6 +21,7 @@ import {
 import { EQUIPMENT_CATEGORIES, EQUIPMENT_CATEGORY_FILTERS, getEquipmentCategoryLabel, normalizeEquipmentCategory } from "@/lib/equipment";
 import { canRequestEquipmentItem, getEquipmentRequestAccess } from "@/lib/equipment-membership-access";
 import { getEquipmentPage } from "@/lib/equipment-pagination";
+import { clubDateTimeInputToUtcIso, toClubDateTimeLocalValue } from "@/lib/club-time";
 import { createKeyedStateSetter, keyedStateReducer } from "@/lib/reducer-state";
 
 // ========================
@@ -157,6 +158,7 @@ interface EquipmentDashboardState {
   personalForm: PersonalEquipmentForm;
   borrowingId: string | null;
   borrowNotes: string;
+  borrowDueDate: string;
   borrowSubmitting: boolean;
   expandedLoans: Set<string>;
   approvingId: string | null;
@@ -211,6 +213,7 @@ const initialEquipmentDashboardState: EquipmentDashboardState = {
   personalForm: emptyPersonalEquipmentForm,
   borrowingId: null,
   borrowNotes: "",
+  borrowDueDate: "",
   borrowSubmitting: false,
   expandedLoans: new Set(),
   approvingId: null,
@@ -382,6 +385,7 @@ function hasDisplayText(value: string | null) {
 interface BorrowEquipmentModalProps {
   borrowingId: string | null;
   borrowNotes: string;
+  borrowDueDate: string;
   borrowSubmitting: boolean;
   btnOutline: string;
   btnPrimary: string;
@@ -389,12 +393,14 @@ interface BorrowEquipmentModalProps {
   onBorrow: (equipmentId: string) => void;
   onClose: () => void;
   onNotesChange: (value: string) => void;
+  onDueDateChange: (value: string) => void;
   equipmentItems: EquipmentItem[];
 }
 
 function BorrowEquipmentModal({
   borrowingId,
   borrowNotes,
+  borrowDueDate,
   borrowSubmitting,
   btnOutline,
   btnPrimary,
@@ -402,12 +408,15 @@ function BorrowEquipmentModal({
   onBorrow,
   onClose,
   onNotesChange,
+  onDueDateChange,
   equipmentItems,
 }: BorrowEquipmentModalProps) {
   if (!borrowingId) return null;
   const item = equipmentItems.find((equipment) => equipment.id === borrowingId);
   if (!item) return null;
   const isPersonalGear = item.ownerId !== null;
+  const requestedDueDate = clubDateTimeInputToUtcIso(borrowDueDate);
+  const hasFutureDueDate = requestedDueDate !== null && Date.parse(requestedDueDate) > Date.now();
 
   return (
     <ModalDialog
@@ -463,6 +472,24 @@ function BorrowEquipmentModal({
             </div>
           )}
 
+          {!isPersonalGear && (
+            <FormField label="Requested return date and time (Eastern)" hint="Choose when you will return the equipment. Staff can adjust this at checkout.">
+              <input
+                aria-label="Requested return date and time (Eastern)"
+                type="datetime-local"
+                required
+                min={toClubDateTimeLocalValue(new Date(Date.now() + 60_000))}
+                value={borrowDueDate}
+                disabled={borrowSubmitting}
+                onChange={(event) => onDueDateChange(event.target.value)}
+                className={`${inputClass} min-h-11 [color-scheme:dark]`}
+              />
+              {borrowDueDate && !hasFutureDueDate && (
+                <p role="alert" className="text-xs text-red-400">Choose a valid future return date and time.</p>
+              )}
+            </FormField>
+          )}
+
           <FormField label="Request note" hint="Optional: include pickup timing, project details, or anything the lender should know.">
             <textarea aria-label="Request note"
               value={borrowNotes}
@@ -475,7 +502,7 @@ function BorrowEquipmentModal({
 
           <div className="flex flex-col-reverse gap-3 border-t border-neutral-800 pt-4 sm:flex-row sm:justify-end">
             <button type="button" onClick={onClose} disabled={borrowSubmitting} className={`${btnOutline} min-h-11`}>Cancel</button>
-            <button type="button" onClick={() => onBorrow(item.id)} disabled={borrowSubmitting} className={`${btnPrimary} min-h-11 disabled:opacity-50`}>
+            <button type="button" onClick={() => onBorrow(item.id)} disabled={borrowSubmitting || (!isPersonalGear && !hasFutureDueDate)} className={`${btnPrimary} min-h-11 disabled:opacity-50`}>
               {borrowSubmitting ? "Submitting" : "Submit Request"}
             </button>
           </div>
@@ -751,6 +778,7 @@ function useEquipmentDashboardViewModel({ userRole, userTier, userId }: Props) {
     personalForm,
     borrowingId,
     borrowNotes,
+    borrowDueDate,
     borrowSubmitting,
     expandedLoans,
     approvingId,
@@ -778,6 +806,7 @@ function useEquipmentDashboardViewModel({ userRole, userTier, userId }: Props) {
     setPersonalForm,
     setBorrowingId,
     setBorrowNotes,
+    setBorrowDueDate,
     setBorrowSubmitting,
     setExpandedLoans,
     setApprovingId,
@@ -804,6 +833,7 @@ function useEquipmentDashboardViewModel({ userRole, userTier, userId }: Props) {
     setPersonalForm: createKeyedStateSetter(dispatchState, "personalForm"),
     setBorrowingId: createKeyedStateSetter(dispatchState, "borrowingId"),
     setBorrowNotes: createKeyedStateSetter(dispatchState, "borrowNotes"),
+    setBorrowDueDate: createKeyedStateSetter(dispatchState, "borrowDueDate"),
     setBorrowSubmitting: createKeyedStateSetter(dispatchState, "borrowSubmitting"),
     setExpandedLoans: createKeyedStateSetter(dispatchState, "expandedLoans"),
     setApprovingId: createKeyedStateSetter(dispatchState, "approvingId"),
@@ -985,17 +1015,26 @@ function useEquipmentDashboardViewModel({ userRole, userTier, userId }: Props) {
   };
 
   const handleBorrow = async (equipmentId: string) => {
+    if (borrowSubmitting) return;
     clearMessages();
+    const item = [...ppcEquipment, ...personalEquipment].find((equipment) => equipment.id === equipmentId);
+    if (!item) return;
+    const dueDate = item.ownerId === null ? clubDateTimeInputToUtcIso(borrowDueDate) : null;
+    if (item.ownerId === null && (!dueDate || Date.parse(dueDate) <= Date.now())) {
+      setError("Choose a valid future return date and time.");
+      return;
+    }
     setBorrowSubmitting(true);
     try {
       const res = await fetchApi("/api/loans", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ equipmentId, notes: borrowNotes || undefined }),
+        body: JSON.stringify({ equipmentId, notes: borrowNotes || undefined, ...(dueDate ? { dueDate } : {}) }),
       });
       if (res.ok) {
         setBorrowingId(null);
         setBorrowNotes("");
+        setBorrowDueDate("");
         setSuccess("Borrow request submitted");
         refreshAll();
       } else {
@@ -1009,6 +1048,7 @@ function useEquipmentDashboardViewModel({ userRole, userTier, userId }: Props) {
     if (borrowSubmitting) return;
     setBorrowingId(null);
     setBorrowNotes("");
+    setBorrowDueDate("");
   };
 
   const handleLoanAction = async (loanId: string, action: "approve" | "reject" | "return" | "confirm_return") => {
@@ -1266,7 +1306,7 @@ function useEquipmentDashboardViewModel({ userRole, userTier, userId }: Props) {
             )}
             <button
               type="button"
-              onClick={() => { setBorrowingId(item.id); setBorrowNotes(""); clearMessages(); }}
+              onClick={() => { setBorrowingId(item.id); setBorrowNotes(""); setBorrowDueDate(""); clearMessages(); }}
               disabled={!termsAccepted}
               className="flex w-full items-center justify-center gap-2 border border-neutral-700 px-4 py-2 text-[10px] uppercase tracking-[0.15em] text-neutral-300 transition-colors hover:border-neutral-500 hover:text-white disabled:cursor-not-allowed disabled:border-neutral-900 disabled:text-neutral-700"
             >
@@ -1597,6 +1637,7 @@ function useEquipmentDashboardViewModel({ userRole, userTier, userId }: Props) {
     activeTab,
     borrowingId,
     borrowNotes,
+    borrowDueDate,
     borrowSubmitting,
     btnOutline,
     btnPrimary,
@@ -1624,6 +1665,7 @@ function useEquipmentDashboardViewModel({ userRole, userTier, userId }: Props) {
     selectClass,
     setActiveTab,
     setBorrowNotes,
+    setBorrowDueDate,
     setDetailsTarget,
     setDeleteTarget,
     setEditForm,
@@ -1646,6 +1688,7 @@ function EquipmentDashboardContent({ viewModel }: { viewModel: ReturnType<typeof
     activeTab,
     borrowingId,
     borrowNotes,
+    borrowDueDate,
     borrowSubmitting,
     btnOutline,
     btnPrimary,
@@ -1673,6 +1716,7 @@ function EquipmentDashboardContent({ viewModel }: { viewModel: ReturnType<typeof
     selectClass,
     setActiveTab,
     setBorrowNotes,
+    setBorrowDueDate,
     setDetailsTarget,
     setDeleteTarget,
     setEditForm,
@@ -1694,6 +1738,7 @@ function EquipmentDashboardContent({ viewModel }: { viewModel: ReturnType<typeof
       <BorrowEquipmentModal
         borrowingId={borrowingId}
         borrowNotes={borrowNotes}
+        borrowDueDate={borrowDueDate}
         borrowSubmitting={borrowSubmitting}
         btnOutline={btnOutline}
         btnPrimary={btnPrimary}
@@ -1701,6 +1746,7 @@ function EquipmentDashboardContent({ viewModel }: { viewModel: ReturnType<typeof
         onBorrow={(equipmentId) => void handleBorrow(equipmentId)}
         onClose={closeBorrowModal}
         onNotesChange={setBorrowNotes}
+        onDueDateChange={setBorrowDueDate}
         equipmentItems={equipmentItems}
       />
       {detailsTarget && (

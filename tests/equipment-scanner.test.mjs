@@ -1,6 +1,11 @@
+import "./helpers/register-typescript-jsx-paths.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+const { default: EquipmentScanner } = await import("../src/components/dashboard/admin/EquipmentScanner.tsx");
 
 const scannerPath = new URL(
   "../src/components/dashboard/admin/EquipmentScanner.tsx",
@@ -10,6 +15,16 @@ const adminEquipmentPath = new URL(
   "../src/components/dashboard/admin/AdminEquipment.tsx",
   import.meta.url,
 );
+
+test("approved-request checkout offers an optional return-time override without enabling walk-up checkout", () => {
+  const html = renderToStaticMarkup(createElement(EquipmentScanner, { onCompleted() {} }));
+  assert.match(html, /aria-label="Checkout return date and time"/);
+  const dateInput = html.match(/<input[^>]*aria-label="Checkout return date and time"[^>]*>/)?.[0] ?? "";
+  assert.match(dateInput, /type="datetime-local"/);
+  assert.doesNotMatch(dateInput, /required/);
+  assert.match(html, /Leave blank to keep the member/);
+  assert.doesNotMatch(html, /aria-label="Search members by name or email"/);
+});
 
 test("the PPC scanner uses keyboard HID input with an explicit checkout or return mode", async () => {
   const scanner = await readFile(scannerPath, "utf8");
@@ -41,7 +56,7 @@ test("checkout supports an approved request or an explicit walk-up borrower and 
 
   assert.match(scanner, /Walk-up checkout/);
   assert.match(scanner, /Search members by name or email/);
-  assert.match(scanner, /type="date"/);
+  assert.match(scanner, /type="datetime-local"/);
   assert.match(scanner, /borrowerId/);
   assert.match(scanner, /dueDate/);
   assert.match(scanner, /direct_checkout_details_required/);
