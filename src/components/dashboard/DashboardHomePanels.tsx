@@ -105,7 +105,6 @@ export default function DashboardHomePanels() {
           <div className="mb-3 border border-neutral-800/80 bg-white/[0.02] px-4 py-4">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="text-[9px] uppercase tracking-[0.3em] text-neutral-600">Dashboard announcements</p>
                 <h2 className="mt-2 text-lg tracking-[0.08em] text-neutral-100" style={{ fontFamily: "'Playfair Display', serif" }}>
                   Club updates
                 </h2>

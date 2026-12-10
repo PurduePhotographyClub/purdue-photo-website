@@ -47,7 +47,7 @@ interface EquipmentScannerProps {
 
 const MODE_COPY: Record<ScanAction, { description: string; label: string }> = {
   checkout: {
-    description: "Scan an approved request, or open walk-up checkout to assign the gear at the desk.",
+    description: "",
     label: "Checkout",
   },
   return: {
@@ -159,18 +159,6 @@ export default function EquipmentScanner({ onCompleted }: EquipmentScannerProps)
 
   return (
     <section className="border border-neutral-800 bg-white/[0.02]">
-      <header className="border-b border-neutral-800 px-4 py-5 sm:px-5">
-        <p className="text-[9px] uppercase tracking-[0.3em] text-neutral-600">PPC equipment</p>
-        <h2
-          className="mt-2 text-2xl text-neutral-100"
-          style={{ fontFamily: "'Playfair Display', serif" }}
-        >
-          Scan station
-        </h2>
-        <p className="mt-2 max-w-2xl text-xs leading-relaxed text-neutral-500">
-          Scan the asset tag to check gear out or mark it returned.
-        </p>
-      </header>
 
       <div className="space-y-5 p-4 sm:p-5">
         <div>

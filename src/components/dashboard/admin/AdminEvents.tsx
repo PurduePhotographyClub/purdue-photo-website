@@ -124,10 +124,6 @@ export default function AdminEvents({ canDelete, canManagePhotos }: { canDelete:
 function EventsToolbar({ count, onCreate, onRefresh }: { count: number; onCreate: () => void; onRefresh: () => void }) {
   return (
     <div className="flex flex-col gap-4 border-b border-neutral-800 pb-5 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <p className="text-sm text-neutral-200">{count} {count === 1 ? "event" : "events"}</p>
-        <p className="mt-1 max-w-2xl text-xs leading-relaxed text-neutral-500">Create and update club events from one place. Changes sync to Discord automatically.</p>
-      </div>
       <div className="flex flex-col gap-2 sm:flex-row">
         <button type="button" onClick={onRefresh} className="inline-flex min-h-11 items-center justify-center gap-2 border border-neutral-800 px-4 text-[10px] uppercase tracking-[0.15em] text-neutral-400 transition-colors hover:border-neutral-600 hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-neutral-400">
           <RefreshCw size={13} /> Refresh

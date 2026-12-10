@@ -234,9 +234,6 @@ function GalleryUploadPanel({
             className={inputClass}
           />
         </div>
-        <p className="text-[10px] text-neutral-600">
-          Camera and lens fill from EXIF when available and appear with the photo. You can edit or clear either field before uploading.
-        </p>
         <div>
           <p className="text-[10px] tracking-[0.2em] uppercase text-neutral-500 mb-2">Tags (optional)</p>
           <div className="flex flex-wrap gap-2">
@@ -280,12 +277,12 @@ function GalleryUploadPanel({
             </div>
           )}
         </div>
-            role="switch"
-            aria-checked={showName}
-            data-gallery-name-switch
         <div className="flex items-center gap-3 cursor-pointer group">
           <button
             type="button"
+            role="switch"
+            aria-checked={showName}
+            data-gallery-name-switch
             aria-label={showName ? "Hide my name on photo" : "Show my name on photo"}
             onClick={onShowNameToggle}
             className={`w-9 h-5 rounded-full relative transition-colors ${showName ? "bg-white" : "bg-neutral-800"}`}
@@ -392,10 +389,10 @@ function GalleryPhotoGrid({
                   (e.target as HTMLImageElement).style.display = "none";
                   (e.target as HTMLImageElement).parentElement!.classList.add("min-h-[120px]");
                 }}
-                data-gallery-pin
               />
               <button
                 type="button"
+                data-gallery-pin
                 aria-label={`${isPinned ? "Unpin" : "Pin"} ${photo.title || "photo"} ${isPinned ? "from" : "to"} profile`}
                 aria-describedby={!canPin && !isPinned
                   ? "gallery-profile-pin-membership"

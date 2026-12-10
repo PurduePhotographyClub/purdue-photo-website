@@ -149,14 +149,9 @@ export default function ServiceManagerAssignments() {
   return (
     <section aria-labelledby="service-manager-assignments-heading" className="border border-neutral-800 bg-white/[0.015] p-4 sm:p-5">
       <div className="mb-4">
-        <p className="text-[9px] uppercase tracking-[0.25em] text-neutral-600">Scoped access</p>
         <h2 id="service-manager-assignments-heading" className="mt-1 text-sm tracking-wider text-neutral-200">
           Request managers
         </h2>
-        <p className="mt-2 max-w-3xl text-[11px] leading-relaxed text-neutral-500">
-          Assign linked Discord members to manage private request threads and the matching admin page.
-          Studio and equipment allow one manager; darkroom allows two.
-        </p>
       </div>
 
       <div className="mb-4 max-w-md">
