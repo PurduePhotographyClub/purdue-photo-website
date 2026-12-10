@@ -35,6 +35,7 @@ export default function GalleryPhotoPreviewModal({
         <button
           type="button"
           aria-label="Close photo preview"
+          data-dashboard-preview-close
           onClick={onClose}
           className="absolute right-2 top-2 z-20 flex min-h-11 min-w-11 items-center justify-center border border-neutral-800 bg-black/80 text-neutral-400 transition-colors hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-white"
         >

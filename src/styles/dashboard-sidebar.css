@@ -1,0 +1,45 @@
+#sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--dashboard-scrollbar-thumb, rgba(255, 255, 255, 0.1)) transparent;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  #sidebar {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  #sidebar::-webkit-scrollbar {
+    width: 2px;
+  }
+
+  #sidebar::-webkit-scrollbar-thumb {
+    background: var(--dashboard-scrollbar-thumb, rgba(255, 255, 255, 0.1));
+    border-radius: 2px;
+  }
+
+  #sidebar::-webkit-scrollbar-thumb:hover {
+    background: var(--dashboard-scrollbar-hover, rgba(255, 255, 255, 0.2));
+  }
+}
+
+@media (min-width: 768px) {
+  #sidebar-toggle {
+    top: 50%;
+    left: 16rem;
+    transform: translate(-50%, -50%);
+  }
+
+  html[data-dashboard-sidebar-collapsed='true'] #sidebar {
+    display: none;
+  }
+
+  html[data-dashboard-sidebar-collapsed='true'] #sidebar-toggle {
+    left: 0;
+    transform: translateY(-50%);
+  }
+
+  html[data-dashboard-sidebar-collapsed='true'] #sidebar-toggle svg {
+    transform: rotate(180deg);
+  }
+}

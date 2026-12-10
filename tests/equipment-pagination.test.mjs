@@ -19,26 +19,26 @@ const dashboardSource = await readFile(
   "utf8",
 );
 
-test("equipment pagination shows fifteen items per page", () => {
-  const equipment = Array.from({ length: 31 }, (_, index) => ({ id: index + 1 }));
+test("equipment pagination shows ten items per page", () => {
+  const equipment = Array.from({ length: 21 }, (_, index) => ({ id: index + 1 }));
 
-  assert.equal(EQUIPMENT_PAGE_SIZE, 15);
-  assert.deepEqual(getEquipmentPage(equipment, 1).items.map((item) => item.id), Array.from({ length: 15 }, (_, index) => index + 1));
-  assert.deepEqual(getEquipmentPage(equipment, 2).items.map((item) => item.id), Array.from({ length: 15 }, (_, index) => index + 16));
-  assert.deepEqual(getEquipmentPage(equipment, 3).items.map((item) => item.id), [31]);
+  assert.equal(EQUIPMENT_PAGE_SIZE, 10);
+  assert.deepEqual(getEquipmentPage(equipment, 1).items.map((item) => item.id), Array.from({ length: 10 }, (_, index) => index + 1));
+  assert.deepEqual(getEquipmentPage(equipment, 2).items.map((item) => item.id), Array.from({ length: 10 }, (_, index) => index + 11));
+  assert.deepEqual(getEquipmentPage(equipment, 3).items.map((item) => item.id), [21]);
 });
 
 test("equipment pagination clamps invalid and stale page numbers", () => {
   const equipment = Array.from({ length: 16 }, (_, index) => index + 1);
 
   assert.deepEqual(getEquipmentPage(equipment, -4), {
-    items: equipment.slice(0, 15),
+    items: equipment.slice(0, 10),
     page: 1,
     totalItems: 16,
     totalPages: 2,
   });
   assert.deepEqual(getEquipmentPage(equipment, 99), {
-    items: [16],
+    items: [11, 12, 13, 14, 15, 16],
     page: 2,
     totalItems: 16,
     totalPages: 2,
@@ -57,14 +57,14 @@ test("equipment pagination renders an accessible range and boundary controls", (
       ariaLabel: "PPC equipment pagination",
       onPageChange: () => {},
       page: 2,
-      totalItems: 31,
+      totalItems: 21,
       totalPages: 3,
     }),
   );
 
   assert.match(html, /<nav aria-label="PPC equipment pagination"/);
   assert.match(html, />Page 2 of 3</);
-  assert.match(html, />16–30 of 31</);
+  assert.match(html, />11–20 of 21</);
   assert.doesNotMatch(html, /<button[^>]*disabled=""[^>]*>Previous/);
   assert.doesNotMatch(html, /<button[^>]*disabled=""[^>]*>Next/);
 
@@ -73,12 +73,12 @@ test("equipment pagination renders an accessible range and boundary controls", (
       ariaLabel: "PPC equipment pagination",
       onPageChange: () => {},
       page: 3,
-      totalItems: 31,
+      totalItems: 21,
       totalPages: 3,
     }),
   );
 
-  assert.match(finalPageHtml, />31–31 of 31</);
+  assert.match(finalPageHtml, />21–21 of 21</);
   assert.match(finalPageHtml, /<button[^>]*disabled=""[^>]*>Next/);
 });
 

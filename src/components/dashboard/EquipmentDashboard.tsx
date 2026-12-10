@@ -1,3 +1,4 @@
+import PaginatedList from "@/components/dashboard/PaginatedList";
 import {
   useReducer,
   useMemo,
@@ -1339,11 +1340,11 @@ function useEquipmentDashboardViewModel({ userRole, userTier, userId }: Props) {
     return (
       <div className="space-y-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex overflow-x-auto border-b border-neutral-800">
-            <button type="button" className={tabClass(personalSubTab === "browse")} onClick={() => handlePersonalSubTabChange("browse")}>
+          <div role="group" aria-label="Personal gear views" data-dashboard-tabs className="flex overflow-x-auto border-b border-neutral-800">
+            <button type="button" aria-pressed={personalSubTab === "browse"} className={tabClass(personalSubTab === "browse")} onClick={() => handlePersonalSubTabChange("browse")}>
               Browse Gear ({personalGearToBorrow.length})
             </button>
-            <button type="button" className={tabClass(personalSubTab === "manage")} onClick={() => handlePersonalSubTabChange("manage")}>
+            <button type="button" aria-pressed={personalSubTab === "manage"} className={tabClass(personalSubTab === "manage")} onClick={() => handlePersonalSubTabChange("manage")}>
               Manage My Gear ({myPersonalGearCount})
             </button>
           </div>
@@ -1409,11 +1410,11 @@ function useEquipmentDashboardViewModel({ userRole, userTier, userId }: Props) {
 
     return (
       <div className="space-y-5">
-        <div className="flex border-b border-neutral-800">
-          <button type="button" className={tabClass(loanSubTab === "borrowed")} onClick={() => setLoanSubTab("borrowed")}>
+        <div role="group" aria-label="Loan views" data-dashboard-tabs className="flex overflow-x-auto border-b border-neutral-800">
+          <button type="button" aria-pressed={loanSubTab === "borrowed"} className={tabClass(loanSubTab === "borrowed")} onClick={() => setLoanSubTab("borrowed")}>
             My Loans {activeBorrowed.length > 0 && `(${activeBorrowed.length})`}
           </button>
-          <button type="button" className={tabClass(loanSubTab === "requests")} onClick={() => setLoanSubTab("requests")}>
+          <button type="button" aria-pressed={loanSubTab === "requests"} className={tabClass(loanSubTab === "requests")} onClick={() => setLoanSubTab("requests")}>
             Requests {incomingRequests.length > 0 && `(${incomingRequests.length})`}
           </button>
         </div>
@@ -1429,149 +1430,161 @@ function useEquipmentDashboardViewModel({ userRole, userTier, userId }: Props) {
                 {activeBorrowed.length > 0 && (
                   <>
                     <p className="text-[9px] tracking-[0.3em] uppercase text-neutral-600">Active</p>
-                    <div className="space-y-3">
-                      {activeBorrowed.map((loan) => {
-                        const overdue = loan.dueDate && new Date(loan.dueDate).getTime() < currentTimeMs;
-                        return (
-                          <div key={loan.id} className="bg-white/[0.02] border border-neutral-800 hover:border-neutral-700 transition-colors">
-                            <div className="p-5">
-                              <div className="flex items-start justify-between gap-4">
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center gap-3 flex-wrap">
-                                    <h3 className="text-sm text-neutral-100 font-medium">{loan.equipmentName}</h3>
-                                    {loan.equipmentAssetTag && (
-                                      <span className="px-2 py-0.5 bg-neutral-900 border border-neutral-700 text-[9px] tracking-[0.15em] uppercase text-neutral-400 font-mono">
-                                        {loan.equipmentAssetTag}
-                                      </span>
+                    <PaginatedList items={activeBorrowed} label="Your active equipment loans">
+                      {(pageItems) => (
+                        <div className="space-y-3">
+                          {pageItems.map((loan) => {
+                            const overdue = loan.dueDate && new Date(loan.dueDate).getTime() < currentTimeMs;
+                            return (
+                              <div key={loan.id} className="bg-white/[0.02] border border-neutral-800 hover:border-neutral-700 transition-colors">
+                                <div className="p-5">
+                                  <div className="flex items-start justify-between gap-4">
+                                    <div className="flex-1 min-w-0">
+                                      <div className="flex items-center gap-3 flex-wrap">
+                                        <h3 className="text-sm text-neutral-100 font-medium">{loan.equipmentName}</h3>
+                                        {loan.equipmentAssetTag && (
+                                          <span className="px-2 py-0.5 bg-neutral-900 border border-neutral-700 text-[9px] tracking-[0.15em] uppercase text-neutral-400 font-mono">
+                                            {loan.equipmentAssetTag}
+                                          </span>
+                                        )}
+                                        <span className={`inline-flex items-center px-2 py-0.5 border text-[9px] tracking-[0.1em] uppercase ${statusBg[loan.status] || ""}`}>
+                                          {statusLabel[loan.status] || loan.status}
+                                        </span>
+                                      </div>
+                                      <div className="flex items-center gap-3 mt-2 flex-wrap">
+                                        <CategoryBadge category={loan.equipmentCategory} />
+                                        {loan.equipmentModel && <span className="text-[10px] text-neutral-600">{loan.equipmentModel}</span>}
+                                        <span className="text-[10px] text-neutral-600">
+                                          {loan.equipmentOwnerId === null ? "PPC Equipment" : "Personal"}
+                                        </span>
+                                      </div>
+                                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px]">
+                                        <span className="text-neutral-600">Borrower: <span className="text-neutral-300">You</span></span>
+                                        <span className="text-neutral-600">Lender: <span className="text-neutral-300">{getLoanLenderLabel(loan)}</span></span>
+                                      </div>
+                                      <div className="flex items-center gap-3 mt-2 flex-wrap text-[10px]">
+                                        <span className="text-neutral-600">Requested {new Date(loan.requestedAt).toLocaleDateString()}</span>
+                                        {loan.dueDate && (
+                                          <span className={`font-medium ${overdue ? "text-red-400" : "text-neutral-500"}`}>
+                                            Due {new Date(loan.dueDate).toLocaleDateString()}
+                                            {overdue && ", OVERDUE"}
+                                          </span>
+                                        )}
+                                      </div>
+                                      {loan.notes && <p className="text-[10px] text-neutral-600 mt-2">{loan.notes}</p>}
+                                    </div>
+                                    {loan.status === "active" && (
+                                      <button type="button" onClick={() => handleLoanAction(loan.id, "return")} className={btnOutline}>Return</button>
                                     )}
-                                    <span className={`inline-flex items-center px-2 py-0.5 border text-[9px] tracking-[0.1em] uppercase ${statusBg[loan.status] || ""}`}>
-                                      {statusLabel[loan.status] || loan.status}
-                                    </span>
-                                  </div>
-                                  <div className="flex items-center gap-3 mt-2 flex-wrap">
-                                    <CategoryBadge category={loan.equipmentCategory} />
-                                    {loan.equipmentModel && <span className="text-[10px] text-neutral-600">{loan.equipmentModel}</span>}
-                                    <span className="text-[10px] text-neutral-600">
-                                      {loan.equipmentOwnerId === null ? "PPC Equipment" : "Personal"}
-                                    </span>
-                                  </div>
-                                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px]">
-                                    <span className="text-neutral-600">Borrower: <span className="text-neutral-300">You</span></span>
-                                    <span className="text-neutral-600">Lender: <span className="text-neutral-300">{getLoanLenderLabel(loan)}</span></span>
-                                  </div>
-                                  <div className="flex items-center gap-3 mt-2 flex-wrap text-[10px]">
-                                    <span className="text-neutral-600">Requested {new Date(loan.requestedAt).toLocaleDateString()}</span>
-                                    {loan.dueDate && (
-                                      <span className={`font-medium ${overdue ? "text-red-400" : "text-neutral-500"}`}>
-                                        Due {new Date(loan.dueDate).toLocaleDateString()}
-                                        {overdue && ", OVERDUE"}
-                                      </span>
+                                    {loan.status === "pending_return" && (
+                                      <span className="text-[10px] tracking-[0.1em] uppercase text-orange-400">Awaiting Approval</span>
                                     )}
                                   </div>
-                                  {loan.notes && <p className="text-[10px] text-neutral-600 mt-2">{loan.notes}</p>}
                                 </div>
-                                {loan.status === "active" && (
-                                  <button type="button" onClick={() => handleLoanAction(loan.id, "return")} className={btnOutline}>Return</button>
-                                )}
-                                {loan.status === "pending_return" && (
-                                  <span className="text-[10px] tracking-[0.1em] uppercase text-orange-400">Awaiting Approval</span>
-                                )}
                               </div>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </PaginatedList>
                   </>
                 )}
 
                 {pastBorrowed.length > 0 && (
                   <>
                     <p className="text-[9px] tracking-[0.3em] uppercase text-neutral-600 mt-4">History</p>
-                    <div className="space-y-2">
-                      {pastBorrowed.slice(0, 10).map((loan) => (
-                        <div key={loan.id} className="bg-white/[0.01] border border-neutral-800/50 p-4 opacity-60">
-                          <div className="flex items-center gap-3 flex-wrap">
-                            <p className="text-xs text-neutral-400">{loan.equipmentName}</p>
-                            {loan.equipmentAssetTag && <span className="text-[9px] font-mono text-neutral-600">{loan.equipmentAssetTag}</span>}
-                            <span className={`text-[10px] capitalize ${statusColor[loan.status]}`}>{loan.status}</span>
-                            {loan.returnedAt && <span className="text-[10px] text-neutral-600">Returned {new Date(loan.returnedAt).toLocaleDateString()}</span>}
-                          </div>
+                    <PaginatedList items={pastBorrowed} label="Your equipment loan history">
+                      {(pageItems) => (
+                        <div className="space-y-2">
+                          {pageItems.map((loan) => (
+                            <div key={loan.id} className="bg-white/[0.01] border border-neutral-800/50 p-4 opacity-60">
+                              <div className="flex items-center gap-3 flex-wrap">
+                                <p className="text-xs text-neutral-400">{loan.equipmentName}</p>
+                                {loan.equipmentAssetTag && <span className="text-[9px] font-mono text-neutral-600">{loan.equipmentAssetTag}</span>}
+                                <span className={`text-[10px] capitalize ${statusColor[loan.status]}`}>{loan.status}</span>
+                                {loan.returnedAt && <span className="text-[10px] text-neutral-600">Returned {new Date(loan.returnedAt).toLocaleDateString()}</span>}
+                              </div>
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
+                      )}
+                    </PaginatedList>
                   </>
                 )}
               </>
             )}
           </div>
         ) : (
-          <div className="space-y-3">
-            {incomingRequests.length === 0 ? (
-              <p className="text-xs text-neutral-600">No incoming requests for your personal gear.</p>
-            ) : (
-              incomingRequests.map((req) => (
-                <div key={req.id} className="overflow-hidden rounded-sm border border-neutral-800 bg-neutral-950/70 transition-colors hover:border-neutral-700 hover:bg-white/[0.03]">
-                  <div className="p-5">
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-3 flex-wrap">
-                          <h3 className="text-sm text-neutral-100 font-medium">{req.equipmentName}</h3>
-                          {req.equipmentAssetTag && (
-                            <span className="px-2 py-0.5 bg-neutral-900 border border-neutral-700 text-[9px] tracking-[0.15em] uppercase text-neutral-400 font-mono">
-                              {req.equipmentAssetTag}
-                            </span>
-                          )}
-                          <span className={`inline-flex items-center px-2 py-0.5 border text-[9px] tracking-[0.1em] uppercase ${statusBg[req.status] || ""}`}>
-                            {statusLabel[req.status] || req.status}
-                          </span>
-                          <span className="text-[9px] tracking-wider text-neutral-600 uppercase">
-                            {req.equipmentOwnerId === null ? "PPC" : "Personal"}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-3 mt-2 flex-wrap text-[10px]">
-                          <span className="text-neutral-400">Borrower: <span className="text-neutral-300">{req.borrowerName}</span></span>
-                          <span className="text-neutral-600">Lender: <span className="text-neutral-300">{getLoanLenderLabel(req)}</span></span>
-                          {req.borrowerEmail && <span className="text-neutral-600">{req.borrowerEmail}</span>}
-                          <span className="text-neutral-600">Requested {new Date(req.requestedAt).toLocaleDateString()}</span>
-                          {req.dueDate && (
-                            <span className={new Date(req.dueDate).getTime() < currentTimeMs ? "text-red-400" : "text-neutral-500"}>
-                              Due {new Date(req.dueDate).toLocaleDateString()}
-                            </span>
-                          )}
-                        </div>
-                        {req.notes && <p className="text-[10px] text-neutral-600 mt-2">{req.notes}</p>}
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        {req.status === "pending" && (
-                          <>
-                            {approvingId === req.id ? (
-                              <div className="flex items-center gap-2">
-	                                <input aria-label="Loan due date" type="date" value={approveDueDate} onChange={(e) => setApproveDueDate(e.target.value)} className={`${inputClass} w-36 text-[10px]`} min={todayInputMin} />
-                                <button type="button" onClick={() => handleLoanAction(req.id, "approve")} className="px-3 py-1.5 bg-white text-black text-[10px] tracking-[0.1em] uppercase hover:bg-neutral-200 transition-colors">Confirm</button>
-                                <button type="button" onClick={() => { setApprovingId(null); setApproveDueDate(""); }} className={btnDanger}>Cancel</button>
-                              </div>
-                            ) : (
+          <PaginatedList items={incomingRequests} label="Incoming equipment requests">
+            {(pageItems) => (
+              <div className="space-y-3">
+                {incomingRequests.length === 0 ? (
+                  <p className="text-xs text-neutral-600">No incoming requests for your personal gear.</p>
+                ) : (
+                  pageItems.map((req) => (
+                    <div key={req.id} className="overflow-hidden rounded-sm border border-neutral-800 bg-neutral-950/70 transition-colors hover:border-neutral-700 hover:bg-white/[0.03]">
+                      <div className="p-5">
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-3 flex-wrap">
+                              <h3 className="text-sm text-neutral-100 font-medium">{req.equipmentName}</h3>
+                              {req.equipmentAssetTag && (
+                                <span className="px-2 py-0.5 bg-neutral-900 border border-neutral-700 text-[9px] tracking-[0.15em] uppercase text-neutral-400 font-mono">
+                                  {req.equipmentAssetTag}
+                                </span>
+                              )}
+                              <span className={`inline-flex items-center px-2 py-0.5 border text-[9px] tracking-[0.1em] uppercase ${statusBg[req.status] || ""}`}>
+                                {statusLabel[req.status] || req.status}
+                              </span>
+                              <span className="text-[9px] tracking-wider text-neutral-600 uppercase">
+                                {req.equipmentOwnerId === null ? "PPC" : "Personal"}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-3 mt-2 flex-wrap text-[10px]">
+                              <span className="text-neutral-400">Borrower: <span className="text-neutral-300">{req.borrowerName}</span></span>
+                              <span className="text-neutral-600">Lender: <span className="text-neutral-300">{getLoanLenderLabel(req)}</span></span>
+                              {req.borrowerEmail && <span className="text-neutral-600">{req.borrowerEmail}</span>}
+                              <span className="text-neutral-600">Requested {new Date(req.requestedAt).toLocaleDateString()}</span>
+                              {req.dueDate && (
+                                <span className={new Date(req.dueDate).getTime() < currentTimeMs ? "text-red-400" : "text-neutral-500"}>
+                                  Due {new Date(req.dueDate).toLocaleDateString()}
+                                </span>
+                              )}
+                            </div>
+                            {req.notes && <p className="text-[10px] text-neutral-600 mt-2">{req.notes}</p>}
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            {req.status === "pending" && (
                               <>
-                                <button type="button" onClick={() => setApprovingId(req.id)} className="px-3 py-1.5 bg-white text-black text-[10px] tracking-[0.1em] uppercase hover:bg-neutral-200 transition-colors">Approve</button>
-                                <button type="button" onClick={() => handleLoanAction(req.id, "reject")} className={btnDanger}>Reject</button>
+                                {approvingId === req.id ? (
+                                  <div className="flex items-center gap-2">
+                                     <input aria-label="Loan due date" type="date" value={approveDueDate} onChange={(e) => setApproveDueDate(e.target.value)} className={`${inputClass} w-36 text-[10px]`} min={todayInputMin} />
+                                    <button type="button" onClick={() => handleLoanAction(req.id, "approve")} className="px-3 py-1.5 bg-white text-black text-[10px] tracking-[0.1em] uppercase hover:bg-neutral-200 transition-colors">Confirm</button>
+                                    <button type="button" onClick={() => { setApprovingId(null); setApproveDueDate(""); }} className={btnDanger}>Cancel</button>
+                                  </div>
+                                ) : (
+                                  <>
+                                    <button type="button" onClick={() => setApprovingId(req.id)} className="px-3 py-1.5 bg-white text-black text-[10px] tracking-[0.1em] uppercase hover:bg-neutral-200 transition-colors">Approve</button>
+                                    <button type="button" onClick={() => handleLoanAction(req.id, "reject")} className={btnDanger}>Reject</button>
+                                  </>
+                                )}
                               </>
                             )}
-                          </>
-                        )}
-                        {req.status === "active" && (
-                          <button type="button" onClick={() => handleLoanAction(req.id, "return")} className={btnOutline}>Mark Returned</button>
-                        )}
-                        {req.status === "pending_return" && (
-                          <button type="button" onClick={() => handleLoanAction(req.id, "confirm_return")} className="px-3 py-1.5 bg-white text-black text-[10px] tracking-[0.1em] uppercase hover:bg-neutral-200 transition-colors">Confirm Return</button>
-                        )}
+                            {req.status === "active" && (
+                              <button type="button" onClick={() => handleLoanAction(req.id, "return")} className={btnOutline}>Mark Returned</button>
+                            )}
+                            {req.status === "pending_return" && (
+                              <button type="button" onClick={() => handleLoanAction(req.id, "confirm_return")} className="px-3 py-1.5 bg-white text-black text-[10px] tracking-[0.1em] uppercase hover:bg-neutral-200 transition-colors">Confirm Return</button>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
-              ))
+                  ))
+                )}
+              </div>
             )}
-          </div>
+          </PaginatedList>
         )}
       </div>
     );
@@ -1767,14 +1780,14 @@ function EquipmentDashboardContent({ viewModel }: { viewModel: ReturnType<typeof
       )}
 
       {/* Inner Tab Navigation */}
-      <div className="flex border-b border-neutral-800 overflow-x-auto">
-        <button type="button" className={tabClass(activeTab === "ppc")} onClick={() => { setActiveTab("ppc"); clearMessages(); }}>
+      <div role="group" aria-label="Equipment views" data-dashboard-tabs className="flex border-b border-neutral-800 overflow-x-auto">
+        <button type="button" aria-pressed={activeTab === "ppc"} className={tabClass(activeTab === "ppc")} onClick={() => { setActiveTab("ppc"); clearMessages(); }}>
           PPC Equipment
         </button>
-        <button type="button" className={tabClass(activeTab === "personal")} onClick={() => { setActiveTab("personal"); clearMessages(); }}>
+        <button type="button" aria-pressed={activeTab === "personal"} className={tabClass(activeTab === "personal")} onClick={() => { setActiveTab("personal"); clearMessages(); }}>
           Personal Gear
         </button>
-        <button type="button" className={tabClass(activeTab === "loans")} onClick={() => { setActiveTab("loans"); clearMessages(); }}>
+        <button type="button" aria-pressed={activeTab === "loans"} className={tabClass(activeTab === "loans")} onClick={() => { setActiveTab("loans"); clearMessages(); }}>
           Active Loans ({activeLoanCount})
         </button>
       </div>

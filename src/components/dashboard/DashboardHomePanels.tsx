@@ -1,3 +1,4 @@
+import PaginatedList from "@/components/dashboard/PaginatedList";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import useSWR from "swr";
 import { Bell, ChevronRight, Circle, ExternalLink, Loader2, Megaphone, X } from "lucide-react";
@@ -5,13 +6,14 @@ import MarkdownMessage from "./MarkdownMessage";
 import { fetchJson, PUBLIC_API_SWR_OPTIONS } from "@/lib/http";
 import {
   patchNotificationReadState,
-  RECENT_NOTIFICATIONS_URL,
 } from "@/lib/notification-cache";
 import {
   getNotificationCategoryLabel,
   type NotificationItem,
   type RecentNotificationsResponse,
 } from "@/lib/notification-model";
+
+const RECENT_NOTIFICATIONS_PAGE_SIZE = 3;
 
 interface DashboardUpdate {
   id: string;
@@ -49,7 +51,7 @@ export default function DashboardHomePanels() {
     error: notificationsError,
     isLoading: notificationsLoading,
     mutate: mutateNotifications,
-  } = useSWR<RecentNotificationsResponse>(RECENT_NOTIFICATIONS_URL, fetchJson, {
+  } = useSWR<RecentNotificationsResponse>(`/api/notifications?page=1&per_page=${RECENT_NOTIFICATIONS_PAGE_SIZE}`, fetchJson, {
     ...PUBLIC_API_SWR_OPTIONS,
     errorRetryCount: 3,
     refreshInterval: 60_000,
@@ -138,39 +140,43 @@ export default function DashboardHomePanels() {
 
           {!updateLoading && !updateError && updates.length > 0 && (
             <div
-              className="max-h-64 overflow-y-auto overscroll-contain pr-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-neutral-700"
+              className="min-w-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-neutral-700"
               aria-label="Dashboard announcement history"
             >
-              <ul className="divide-y divide-neutral-800/80 border-y border-neutral-800/80">
-                {updates.map((update) => (
-                  <li key={update.id}>
-                    <button
-                      type="button"
-                      className="group grid min-h-16 w-full items-center gap-3 py-3 text-left transition-colors hover:bg-white/[0.025] sm:grid-cols-[minmax(0,1fr)_auto]"
-                      onClick={() => setSelectedUpdate(update)}
-                    >
-                      <span className="flex min-w-0 flex-wrap items-center gap-2">
-                        <span className="text-sm leading-6 text-neutral-100 transition-colors group-hover:text-white" style={{ fontFamily: "'Playfair Display', serif" }}>
-                          {update.title}
-                        </span>
-                        <span className={`border px-2 py-1 text-[9px] uppercase tracking-[0.16em] ${
-                          update.isActive
-                            ? "border-emerald-800/60 text-emerald-300"
-                            : "border-neutral-800 text-neutral-600"
-                        }`}>
-                          {update.isActive ? "Active" : "Past"}
-                        </span>
-                      </span>
-                      <span className="flex items-center gap-3 text-[9px] uppercase tracking-[0.16em] text-neutral-600 sm:justify-end">
-                        <time dateTime={update.createdAt}>
-                          {formatDate(update.createdAt)}
-                        </time>
-                        <ChevronRight size={14} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <PaginatedList items={updates} label="Dashboard announcements">
+                {(pageItems) => (
+                  <ul className="divide-y divide-neutral-800/80 border-y border-neutral-800/80">
+                    {pageItems.map((update) => (
+                      <li key={update.id}>
+                        <button
+                          type="button"
+                          className="group grid min-h-16 w-full items-center gap-3 py-3 text-left transition-colors hover:bg-white/[0.025] sm:grid-cols-[minmax(0,1fr)_auto]"
+                          onClick={() => setSelectedUpdate(update)}
+                        >
+                          <span className="flex min-w-0 flex-wrap items-center gap-2">
+                            <span className="text-sm leading-6 text-neutral-100 transition-colors group-hover:text-white" style={{ fontFamily: "'Playfair Display', serif" }}>
+                              {update.title}
+                            </span>
+                            <span className={`border px-2 py-1 text-[9px] uppercase tracking-[0.16em] ${
+                              update.isActive
+                                ? "border-emerald-800/60 text-emerald-300"
+                                : "border-neutral-800 text-neutral-600"
+                            }`}>
+                              {update.isActive ? "Active" : "Past"}
+                            </span>
+                          </span>
+                          <span className="flex items-center gap-3 text-[9px] uppercase tracking-[0.16em] text-neutral-600 sm:justify-end">
+                            <time dateTime={update.createdAt}>
+                              {formatDate(update.createdAt)}
+                            </time>
+                            <ChevronRight size={14} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </PaginatedList>
             </div>
           )}
         </article>
@@ -212,7 +218,7 @@ export default function DashboardHomePanels() {
 
           {!notificationsLoading && notifications.length > 0 && (
             <div
-              className="max-h-80 overflow-y-auto overscroll-contain pr-2 focus:outline-none focus-visible:ring-1 focus-visible:ring-neutral-700"
+              className="min-w-0 focus:outline-none focus-visible:ring-1 focus-visible:ring-neutral-700"
               aria-label="Recent notifications"
             >
               <ul className="divide-y divide-neutral-800/80 border-y border-neutral-800/80">
@@ -229,7 +235,7 @@ export default function DashboardHomePanels() {
                           className={`mt-1.5 shrink-0 ${notification.readAt ? "fill-neutral-700 text-neutral-700" : "fill-amber-400 text-amber-400"}`}
                           aria-hidden="true"
                         />
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <p className="truncate text-xs leading-snug text-neutral-200 group-hover:text-white">
                             {notification.title}
                           </p>

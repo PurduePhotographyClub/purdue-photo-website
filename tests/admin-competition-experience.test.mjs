@@ -19,8 +19,9 @@ const adminSource = await readReactSources(
 test("admin competitions load one paginated competition and results payload", () => {
   assert.match(adminSource, /\/api\/competitions\?page=\$\{page\}&per_page=\$\{ADMIN_COMPETITIONS_PAGE_SIZE\}&format=page&include=results/);
   assert.doesNotMatch(adminSource, /competitions\.map\(async \(comp\)/);
-  assert.match(adminSource, /aria-label="Admin competition pagination"/);
-  assert.match(adminSource, /aria-current=\{pageNumber ===/);
+  assert.match(adminSource, /ariaLabel="Admin competition pagination"/);
+  assert.match(adminSource, /page=\{competitionPage\.meta\.page\}/);
+  assert.match(adminSource, /totalPages=\{competitionPage\.meta\.totalPages\}/);
   assert.match(adminSource, /min-h-11 min-w-11/);
 });
 

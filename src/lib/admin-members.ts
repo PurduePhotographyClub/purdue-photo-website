@@ -1,4 +1,5 @@
-export const ADMIN_MEMBERS_PAGE_SIZE = 20;
+import { DASHBOARD_PAGE_SIZE } from "./dashboard-pagination.ts";
+export const ADMIN_MEMBERS_PAGE_SIZE = DASHBOARD_PAGE_SIZE;
 
 export interface AdminMember {
   activatedAt: string | null;

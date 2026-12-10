@@ -1,3 +1,5 @@
+import PaginatedList from "@/components/dashboard/PaginatedList";
+import AdminStudioTabs, { ADMIN_STUDIO_TABS, type AdminStudioTab } from "./AdminStudioTabs";
 import { useEffect, useMemo, useReducer, useRef } from "react";
 import useSWR from "swr";
 import { CalendarCheck, Check, RefreshCcw, Trash2, X } from "lucide-react";
@@ -62,6 +64,7 @@ type StudioAdminAction = "approve" | "cancel" | "reject";
 type StudioRequestStatus = "approved" | "cancelled" | "pending" | "rejected";
 
 interface AdminStudioState {
+  activeTab: AdminStudioTab;
   adminNote: string;
   busyAction: string | null;
   clearResolvedConfirmOpen: boolean;
@@ -72,6 +75,7 @@ interface AdminStudioState {
 }
 
 const initialAdminStudioState: AdminStudioState = {
+  activeTab: "pending",
   adminNote: "",
   busyAction: null,
   clearResolvedConfirmOpen: false,
@@ -104,6 +108,7 @@ export default function AdminStudio() {
     initialAdminStudioState,
   );
   const {
+    activeTab = "pending",
     adminNote,
     busyAction,
     clearResolvedConfirmOpen,
@@ -159,6 +164,9 @@ export default function AdminStudio() {
         ),
     [requests],
   );
+  const requestGroups = { pending: pendingRequests, approved: upcomingApproved, resolved: resolvedRequests };
+  const activeSection = ADMIN_STUDIO_TABS.find(tab => tab.id === activeTab) ?? ADMIN_STUDIO_TABS[0];
+  const activeRequests = requestGroups[activeTab];
   const modalError = modal || clearResolvedConfirmOpen ? error : "";
   const pageError = loadError
     ? "Failed to load studio data."
@@ -334,40 +342,35 @@ export default function AdminStudio() {
 
       <AdminStudioStats stats={data?.stats} />
 
-      <StudioRequestSection
-        actionKind="pending"
-        busyAction={busyAction}
-        emptyLabel="No pending studio requests."
-        label={`Pending Requests (${pendingRequests.length})`}
-        requests={pendingRequests}
-        onAction={openModal}
-        onRetrySync={handleRetrySync}
+      <AdminStudioTabs
+        activeTab={activeTab}
+        counts={{ pending: pendingRequests.length, approved: upcomingApproved.length, resolved: resolvedRequests.length }}
+        onTabChange={tab => setState({ activeTab: tab })}
       />
 
-      <StudioRequestSection
-        actionKind="approved"
-        busyAction={busyAction}
-        emptyLabel="No upcoming approved studio reservations."
-        label={`Approved Upcoming (${upcomingApproved.length})`}
-        requests={upcomingApproved}
-        onAction={openModal}
-        onRetrySync={handleRetrySync}
-      />
-
-      <StudioRequestSection
-        actionKind="resolved"
-        busyAction={busyAction}
-        clearResolved={{
-          busy: busyAction === "clear-resolved",
-          disabled: resolvedRequests.length === 0,
-          onClear: openClearResolvedModal,
-        }}
-        emptyLabel="No resolved studio requests."
-        label={`Resolved (${resolvedRequests.length})`}
-        requests={resolvedRequests}
-        onAction={openModal}
-        onRetrySync={handleRetrySync}
-      />
+      <div
+        id="admin-studio-active-panel"
+        role="tabpanel"
+        aria-labelledby={`admin-studio-tab-${activeTab}`}
+        tabIndex={0}
+        className="min-w-0 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-neutral-400"
+      >
+        <StudioRequestSection
+          key={activeTab}
+          actionKind={activeTab}
+          busyAction={busyAction}
+          clearResolved={activeTab === "resolved" ? {
+            busy: busyAction === "clear-resolved",
+            disabled: resolvedRequests.length === 0,
+            onClear: openClearResolvedModal,
+          } : undefined}
+          emptyLabel={activeSection.emptyLabel}
+          label={`${activeSection.label} (${activeRequests.length})`}
+          requests={activeRequests}
+          onAction={openModal}
+          onRetrySync={handleRetrySync}
+        />
+      </div>
 
       {modal && modalRequest && (
         <StudioActionModal
@@ -491,11 +494,8 @@ function StudioRequestSection({
 }: StudioRequestSectionProps) {
   return (
     <section>
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[9px] uppercase tracking-[0.3em] text-neutral-600">
-          {label}
-        </p>
-        {clearResolved && (
+      {clearResolved && (
+        <div className="mb-4 flex justify-end">
           <button
             type="button"
             className={`${actionButtonClass} border-neutral-800 text-neutral-500 hover:border-red-900/70 hover:text-red-300`}
@@ -505,23 +505,27 @@ function StudioRequestSection({
             <Trash2 className="size-3" aria-hidden="true" />
             {clearResolved.busy ? "Clearing" : "Clear Resolved"}
           </button>
-        )}
-      </div>
+        </div>
+      )}
       {requests.length === 0 ? (
         <p className="text-xs text-neutral-700">{emptyLabel}</p>
       ) : (
-        <div className="space-y-3">
-          {requests.map((request) => (
-            <StudioRequestRow
-              actionKind={actionKind}
-              busyAction={busyAction}
-              key={request.id}
-              request={request}
-              onAction={onAction}
-              onRetrySync={onRetrySync}
-            />
-          ))}
-        </div>
+        <PaginatedList items={requests} label={label}>
+          {(pageItems) => (
+            <div className="space-y-3">
+              {pageItems.map((request) => (
+                <StudioRequestRow
+                  actionKind={actionKind}
+                  busyAction={busyAction}
+                  key={request.id}
+                  request={request}
+                  onAction={onAction}
+                  onRetrySync={onRetrySync}
+                />
+              ))}
+            </div>
+          )}
+        </PaginatedList>
       )}
     </section>
   );

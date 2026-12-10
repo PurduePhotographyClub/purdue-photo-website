@@ -1,3 +1,4 @@
+import DashboardPagination from "@/components/dashboard/DashboardPagination";
 import { Key, RotateCcw, Search, Shield, ShieldOff, Trash2 } from "lucide-react";
 
 import type { AdminMember, AdminMembersPageMeta } from "@/lib/admin-members";
@@ -46,11 +47,6 @@ function getStatus(member: AdminMember): string {
   return "active";
 }
 
-function getVisiblePageNumbers(page: number, totalPages: number) {
-  return Array.from(new Set([1, page - 1, page, page + 1, totalPages]))
-    .filter((pageNumber) => pageNumber >= 1 && pageNumber <= totalPages)
-    .sort((first, second) => first - second);
-}
 
 export default function AdminMembersList({
   currentUserId,
@@ -73,7 +69,6 @@ export default function AdminMembersList({
   search,
   statusFilter,
 }: AdminMembersListProps) {
-  const pageNumbers = getVisiblePageNumbers(meta.page, meta.totalPages);
 
   return (
     <>
@@ -152,40 +147,8 @@ export default function AdminMembersList({
         )}
       </div>
 
-      {meta.totalPages > 1 && (
-        <nav aria-label="Member list pagination" className="flex flex-wrap items-center justify-center gap-2">
-          <p role="status" aria-live="polite" className="w-full pb-1 text-center text-[10px] uppercase tracking-[0.18em] text-neutral-600">
-            Page {meta.page} of {meta.totalPages}
-          </p>
-          <button
-            type="button"
-            disabled={!meta.hasPreviousPage}
-            onClick={() => onPageChange(meta.page - 1)}
-            className="min-h-11 border border-neutral-800 px-4 text-[10px] uppercase tracking-wider text-neutral-400 hover:border-neutral-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            Previous
-          </button>
-          {pageNumbers.map((pageNumber) => (
-            <button
-              type="button"
-              key={pageNumber}
-              aria-label={`Go to member list page ${pageNumber}`}
-              aria-current={pageNumber === meta.page ? "page" : undefined}
-              onClick={() => onPageChange(pageNumber)}
-              className={`min-h-11 min-w-11 border px-3 text-xs ${pageNumber === meta.page ? "border-white text-white" : "border-neutral-800 text-neutral-500 hover:border-neutral-600 hover:text-white"}`}
-            >
-              {pageNumber}
-            </button>
-          ))}
-          <button
-            type="button"
-            disabled={!meta.hasNextPage}
-            onClick={() => onPageChange(meta.page + 1)}
-            className="min-h-11 border border-neutral-800 px-4 text-[10px] uppercase tracking-wider text-neutral-400 hover:border-neutral-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            Next
-          </button>
-        </nav>
+      {meta.total > 0 && (
+        <DashboardPagination ariaLabel="Member list pagination" page={meta.page} pageSize={meta.perPage} totalItems={meta.total} totalPages={meta.totalPages} onPageChange={onPageChange} />
       )}
     </>
   );

@@ -1,3 +1,4 @@
+import PaginatedList from "@/components/dashboard/PaginatedList";
 import type { FormEvent, ReactNode } from "react";
 import {
   CalendarPlus,
@@ -313,22 +314,26 @@ function ScheduleSlotSection({
       {slots.length === 0 ? (
         <p className="text-xs text-neutral-700">{emptyLabel}</p>
       ) : (
-        <div className="space-y-3">
-          {slots.map((slot) => (
-            <ScheduleSlotRow
-              actionButtonClass={actionButtonClass}
-              busyAction={busyAction}
-              formatDateTime={formatDateTime}
-              formatTime={formatTime}
-              key={slot.id}
-              slot={slot}
-              onCancel={onCancel}
-              onEdit={onEdit}
-              onEnd={onEnd}
-              onRetrySync={onRetrySync}
-            />
-          ))}
-        </div>
+        <PaginatedList items={slots} label={label}>
+          {(pageItems) => (
+            <div className="space-y-3">
+              {pageItems.map((slot) => (
+                <ScheduleSlotRow
+                  actionButtonClass={actionButtonClass}
+                  busyAction={busyAction}
+                  formatDateTime={formatDateTime}
+                  formatTime={formatTime}
+                  key={slot.id}
+                  slot={slot}
+                  onCancel={onCancel}
+                  onEdit={onEdit}
+                  onEnd={onEnd}
+                  onRetrySync={onRetrySync}
+                />
+              ))}
+            </div>
+          )}
+        </PaginatedList>
       )}
     </section>
   );

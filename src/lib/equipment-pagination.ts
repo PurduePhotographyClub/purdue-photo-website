@@ -1,4 +1,5 @@
-export const EQUIPMENT_PAGE_SIZE = 15;
+import { DASHBOARD_PAGE_SIZE } from "./dashboard-pagination.ts";
+export const EQUIPMENT_PAGE_SIZE = DASHBOARD_PAGE_SIZE;
 
 export interface EquipmentPage<T> {
   items: T[];

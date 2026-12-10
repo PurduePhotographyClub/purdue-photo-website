@@ -141,7 +141,7 @@ export default function DashboardNotificationBell({
             )}
           </div>
 
-          <div className="grid min-h-32">
+          <div className="grid min-h-32 grid-cols-1">
             {isLoading && (
               <p className="px-4 py-4 text-[10px] leading-relaxed text-neutral-600">Loading recent updates</p>
             )}

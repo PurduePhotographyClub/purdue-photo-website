@@ -67,13 +67,6 @@ export default function DashboardUpdatePopup() {
       }}
     >
       <div className="relative max-h-[calc(100vh-4rem)] w-full max-w-xl overflow-y-auto border border-neutral-800 bg-neutral-950/95 shadow-2xl shadow-black/70">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.035]"
-          style={{
-            backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E\")",
-            backgroundRepeat: "repeat",
-          }}
-        />
         <div className="relative flex items-start justify-between gap-4 border-b border-neutral-800/80 px-5 py-4">
           <div className="flex items-start gap-3">
             <div>

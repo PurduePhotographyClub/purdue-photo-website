@@ -1,0 +1,302 @@
+[data-dashboard-theme='light'] [data-theme-icon='light'],
+[data-dashboard-theme='dark'] [data-theme-icon='dark'] {
+  display: none;
+}
+
+html[data-dashboard-theme='light'] {
+  color-scheme: light;
+  scrollbar-color: rgba(24, 24, 27, 0.24) transparent;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell {
+  --dashboard-color-scheme: light;
+  --dashboard-canvas: #e9eaec;
+  --dashboard-surface: #f7f7f8;
+  --dashboard-surface-strong: #dedfe3;
+  --dashboard-border: #c3c6cc;
+  --dashboard-border-strong: #777c85;
+  --dashboard-text-primary: #18181b;
+  --dashboard-text-secondary: #303036;
+  --dashboard-text-muted: #45454d;
+  --dashboard-text-subtle: #55555f;
+  --dashboard-scrollbar-thumb: rgba(24, 24, 27, 0.2);
+  --dashboard-scrollbar-hover: rgba(24, 24, 27, 0.34);
+  --color-neutral-50: #0a0a0a;
+  --color-neutral-100: #18181b;
+  --color-neutral-200: #27272a;
+  --color-neutral-300: #303036;
+  --color-neutral-400: #45454d;
+  --color-neutral-500: #55555f;
+  --color-neutral-600: #777c85;
+  --color-neutral-700: #a5aab2;
+  --color-neutral-800: #c3c6cc;
+  --color-neutral-900: #dedfe3;
+  --color-neutral-950: #f7f7f8;
+  --color-red-200: #991b1b;
+  --color-red-300: #991b1b;
+  --color-red-400: #b91c1c;
+  --color-red-500: #b91c1c;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  --color-red-800: #fecaca;
+  --color-red-900: #fee2e2;
+  --color-red-950: #fff1f2;
+  --color-amber-200: #27272a;
+  --color-amber-300: #303036;
+  --color-amber-400: #3f3f46;
+  --color-amber-500: #45454d;
+  --color-amber-600: #303036;
+  --color-amber-700: #45454d;
+  --color-amber-800: #bec1c7;
+  --color-amber-900: #dedfe3;
+  --color-amber-950: #eeeeef;
+  --color-yellow-400: #3f3f46;
+  --color-yellow-500: #45454d;
+  --color-green-300: #303036;
+  --color-green-400: #3f3f46;
+  --color-green-600: #303036;
+  --color-green-700: #45454d;
+  --color-green-800: #bec1c7;
+  --color-green-900: #dedfe3;
+  --color-green-950: #eeeeef;
+  --color-emerald-200: #27272a;
+  --color-emerald-300: #303036;
+  --color-emerald-400: #3f3f46;
+  --color-emerald-800: #bec1c7;
+  --color-emerald-900: #dedfe3;
+  --color-emerald-950: #eeeeef;
+  --color-blue-200: #27272a;
+  --color-blue-300: #303036;
+  --color-blue-400: #3f3f46;
+  --color-blue-600: #303036;
+  --color-blue-700: #45454d;
+  --color-blue-800: #bec1c7;
+  --color-blue-900: #dedfe3;
+  --color-blue-950: #eeeeef;
+  --color-indigo-300: #303036;
+  --color-indigo-400: #3f3f46;
+  --color-indigo-800: #bec1c7;
+  --color-indigo-900: #dedfe3;
+  --color-indigo-950: #eeeeef;
+  --color-cyan-200: #27272a;
+  --color-cyan-300: #303036;
+  --color-cyan-400: #3f3f46;
+  --color-cyan-900: #dedfe3;
+  --color-cyan-950: #eeeeef;
+  --color-sky-300: #303036;
+  --color-sky-800: #bec1c7;
+  --color-sky-900: #dedfe3;
+  --color-sky-950: #eeeeef;
+  --color-orange-400: #3f3f46;
+  --color-orange-900: #dedfe3;
+  --color-orange-950: #eeeeef;
+  --color-purple-400: #3f3f46;
+  --color-purple-900: #dedfe3;
+  --color-purple-950: #eeeeef;
+  background-color: var(--dashboard-canvas);
+  color: var(--dashboard-text-primary);
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [class~='text-white'],
+html[data-dashboard-theme='light'] .dashboard-shell [class~='hover:text-white']:hover,
+html[data-dashboard-theme='light'] .dashboard-shell .group:hover [class~='group-hover:text-white'] {
+  color: var(--dashboard-text-primary);
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [class~='border-white'],
+html[data-dashboard-theme='light'] .dashboard-shell [class~='hover:border-white']:hover {
+  border-color: var(--dashboard-text-primary);
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [class~='border-white/10'] {
+  border-color: var(--dashboard-border);
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [class~='focus-visible:outline-white']:focus-visible {
+  outline-color: var(--dashboard-text-primary);
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell :is(
+  [class~='bg-white/5'], [class~='bg-white/10'],
+  [class~='bg-white/[0.06]'], [class~='bg-white/[0.07]'], [class~='bg-white/[0.08]']
+) {
+  background-color: var(--dashboard-surface-strong);
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [class*='hover:bg-white/']:hover,
+html[data-dashboard-theme='light'] .dashboard-shell [class*='focus-visible:bg-white/']:focus-visible {
+  background-color: var(--dashboard-surface-strong);
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [class~='bg-white'][class~='text-black'] {
+  background-color: var(--dashboard-text-primary);
+  color: #ffffff;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [class~='bg-white'][class~='text-black']:hover {
+  background-color: #3f3f46;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell :is(
+  [class~='bg-red-600'], [class~='bg-blue-600'], [class~='bg-amber-600'], [class~='bg-[#5865F2]']
+)[class~='text-white'],
+html[data-dashboard-theme='light'] .dashboard-shell [class~='bg-amber-300'][class~='text-black'] {
+  color: #ffffff;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [class~='text-red-900'] {
+  color: #991b1b;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell :is([class~='text-red-400/60'], [class~='hover:text-red-300']:hover) {
+  color: #b91c1c;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell :is([class~='text-amber-400/60'], [class~='text-amber-300/80']) {
+  color: #303036;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [class~='text-green-400/80'] {
+  color: #303036;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [class~='text-blue-400/60'] {
+  color: #303036;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [class~='text-indigo-400/60'] {
+  color: #303036;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+  border-color: #858d96;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell :is(input, select, textarea):focus-visible {
+  border-color: var(--dashboard-text-primary);
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell :is(input[type='checkbox'], input[type='radio'], input[type='range']) {
+  accent-color: #202024;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell input[type='range'] {
+  color: #202024;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [data-gallery-name-switch] {
+  border: 1px solid #737780;
+  background: #d0d3d8;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [data-gallery-name-switch][aria-checked='true'] {
+  background: #27272a;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [data-gallery-name-switch] > span {
+  background: #ffffff;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell :is([class~='hover:text-neutral-500'], [class~='hover:text-neutral-600']):hover {
+  color: var(--dashboard-text-secondary);
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell button[class*='border-']:not([class~='border-0']) {
+  border-color: var(--dashboard-border-strong);
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell button[aria-selected='true'],
+html[data-dashboard-theme='light'] .dashboard-shell button[aria-current='page'],
+html[data-dashboard-theme='light'] .dashboard-shell button[class~='border-white'] {
+  border-color: var(--dashboard-text-primary);
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell button[class*='border-red-'] {
+  border-color: #d77c7c;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell button[class*='border-red-']:hover {
+  border-color: #b91c1c;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell #sidebar {
+  background: #f0f1f3;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell :is([class~='bg-[#5865F2]'], [class~='bg-[#5865f2]']) {
+  background: #303036;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell :is([class~='bg-[#5865F2]'], [class~='bg-[#5865f2]']):hover {
+  background: #45454d;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell :is(h1, h2, h3, label, th) {
+  -webkit-font-smoothing: auto;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell :is([class~='text-[9px]'], [class~='text-[10px]']) {
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell :is([class~='placeholder:text-neutral-500'], [class~='placeholder:text-neutral-600'], [class~='placeholder:text-neutral-700'])::placeholder {
+  color: var(--dashboard-text-subtle);
+  opacity: 1;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [data-profile-palette-preview] {
+  --color-neutral-100: #f5f5f5;
+  --color-neutral-500: #737373;
+  --color-neutral-600: #525252;
+  --color-neutral-700: #404040;
+  --color-neutral-950: #0a0a0a;
+  --color-amber-300: #fcd34d;
+  --color-amber-800: #92400e;
+  --color-amber-950: #451a03;
+  --color-cyan-300: #67e8f9;
+  --color-cyan-800: #155e75;
+  --color-cyan-950: #083344;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-800: #065f46;
+  --color-emerald-950: #022c22;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [class*='shadow-black/'],
+html[data-dashboard-theme='light'] .dashboard-shell [class*='shadow-neutral-900/'] {
+  --tw-shadow-color: rgba(24, 24, 27, 0.12);
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell input[type='file']:hover::file-selector-button {
+  background: var(--dashboard-surface-strong);
+  border-color: var(--dashboard-text-subtle);
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell img[alt='PPC Logo'] {
+  filter: none;
+  mix-blend-mode: normal;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [data-gallery-overlay] {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [data-gallery-overlay] [class~='bg-black/90'],
+html[data-dashboard-theme='light'] .dashboard-shell [data-gallery-pin]:not([class~='bg-white']),
+html[data-dashboard-theme='light'] .dashboard-shell [data-dashboard-preview-close] {
+  background: #ffffff;
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell [data-gallery-overlay] [class~='border-white/10'] {
+  border-color: var(--dashboard-border);
+}
+
+html[data-dashboard-theme='light'] .dashboard-shell ::selection {
+  background: #cdd0d5;
+  color: #18181b;
+}
+
+html[data-dashboard-theme='light']::-webkit-scrollbar-thumb,
+html[data-dashboard-theme='light'] .dashboard-shell ::-webkit-scrollbar-thumb {
+  background: rgba(24, 24, 27, 0.2);
+}
