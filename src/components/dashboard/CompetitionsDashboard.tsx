@@ -40,14 +40,6 @@ export default function CompetitionsDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-white/[0.02] border border-neutral-800 p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <p className="text-xs tracking-[0.2em] uppercase text-neutral-400">Competition Entries</p>
-          <p className="text-xs text-neutral-600 mt-2 max-w-2xl">
-            Entries are collected in the Discord competition channel. After winners are decided, admins publish the final results on the competitions page.
-          </p>
-        </div>
-      </div>
 
       {isLoading ? (
         <p role="status" className="text-xs text-neutral-500">Loading competitions…</p>
@@ -93,6 +85,14 @@ export default function CompetitionsDashboard() {
                     className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 border border-neutral-800 px-4 text-[10px] uppercase tracking-[0.15em] text-neutral-400 transition-colors hover:border-neutral-600 hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-neutral-400 md:w-auto"
                   >
                     Results <Trophy size={12} />
+                  </a>
+                ) : null}
+              </div>
+            </div>
+            );
+          })}
+        </div>
+      )}
       {data && !error && (
         <DashboardPagination
           ariaLabel="Member competition pagination"
@@ -103,14 +103,6 @@ export default function CompetitionsDashboard() {
           totalPages={data.meta.totalPages}
           onPageChange={setPage}
         />
-      )}
-                  </a>
-                ) : null}
-              </div>
-            </div>
-            );
-          })}
-        </div>
       )}
     </div>
   );

@@ -94,13 +94,9 @@ const statusCards = [
 <DashboardLayout title="Dashboard — Purdue Photography Club">
   <div class="space-y-10">
     <section class="max-w-4xl">
-      <p class="mb-4 text-[10px] uppercase tracking-[0.35em] text-neutral-600">PPC dashboard</p>
       <h1 class="text-3xl uppercase tracking-[0.08em] text-neutral-100 sm:text-4xl" style="font-family: 'Playfair Display', serif;">
         Welcome back, {firstName}
       </h1>
-      <p class="mt-5 max-w-2xl text-sm leading-7 tracking-wider text-neutral-500">
-        Your access, account health, announcements, and recent club activity in one quieter place.
-      </p>
     </section>
 
     <section class="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -126,20 +122,5 @@ const statusCards = [
     </section>
 
     <DashboardHomePanels client:load />
-
-    <section class="pt-2">
-      <div class="mb-4 border border-neutral-800/80 bg-white/[0.02] px-4 py-4">
-        <div class="flex items-end justify-between gap-4">
-          <div>
-            <p class="text-[9px] uppercase tracking-[0.3em] text-neutral-600">Darkroom pulse</p>
-            <h2 class="mt-2 text-lg tracking-[0.08em] text-neutral-100" style="font-family: 'Playfair Display', serif;">Recent film activity</h2>
-          </div>
-          <span class="hidden text-neutral-600 sm:block">
-            <Film className="h-4 w-4" aria-hidden="true" />
-          </span>
-        </div>
-      </div>
-      <DarkroomOverview client:load />
-    </section>
   </div>
 </DashboardLayout>

@@ -164,5 +164,8 @@ test("gallery file selection reads EXIF before preview and upload optimization",
   );
   assert.match(cameraInput, /maxLength=\{200\}/);
   assert.match(lensInput, /maxLength=\{200\}/);
-  assert.match(galleryManagerSource, /appear with the photo/);
+  assert.match(cameraInput, /value=\{camera\}/);
+  assert.match(cameraInput, /onCameraChange\(e\.target\.value\)/);
+  assert.match(lensInput, /value=\{lens\}/);
+  assert.match(lensInput, /onLensChange\(e\.target\.value\)/);
 });
