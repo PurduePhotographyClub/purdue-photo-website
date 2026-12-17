@@ -1,3 +1,6 @@
+import MembershipTermFilter from "./MembershipTermFilter";
+import ReceiptSemesterRecovery from "./ReceiptSemesterRecovery";
+import type { MembershipTerm } from "@/lib/membership-terms";
 import DashboardPagination from "@/components/dashboard/DashboardPagination";
 import {
   AlertTriangle,
@@ -12,6 +15,7 @@ import {
 import {
   formatReceiptAmount,
   formatReceiptDate,
+  formatReceiptPurchaseDate,
   type AdminReceipt,
   type AdminReceiptsPage,
   type ReceiptDirection,
@@ -25,6 +29,7 @@ export interface ReceiptFilterState {
   search: string;
   sort: string;
   status: string;
+  termId: string;
   tier: string;
   visibility: ReceiptVisibility;
 }
@@ -38,6 +43,8 @@ interface AdminReceiptsLedgerProps {
   ) => void;
   onPageChange: (page: number) => void;
   page: AdminReceiptsPage;
+  terms: MembershipTerm[];
+  onTermAssigned: () => Promise<void>;
 }
 
 const CONTROL_CLASS =
@@ -51,7 +58,7 @@ const STATUS_TONE: Record<string, string> = {
 };
 
 const RECEIPT_GRID =
-  "xl:grid-cols-[7rem_minmax(10rem,1.35fr)_minmax(11rem,1.2fr)_9rem_9rem_6rem_2.75rem]";
+  "2xl:grid-cols-[6rem_minmax(8rem,1.35fr)_minmax(8rem,1.2fr)_6.25rem_8rem_8rem_4rem_2rem]";
 
 function humanize(value: string) {
   return value
@@ -66,6 +73,8 @@ export default function AdminReceiptsLedger({
   onFilterChange,
   onPageChange,
   page,
+  terms,
+  onTermAssigned,
 }: AdminReceiptsLedgerProps) {
   const { meta, receipts, summary } = page;
 
@@ -84,8 +93,8 @@ export default function AdminReceiptsLedger({
       </div>
 
       <div className="border border-neutral-800">
-        <div className="grid grid-cols-2 gap-2 p-3 lg:grid-cols-[minmax(16rem,1fr)_repeat(3,auto)]">
-          <div className="relative col-span-2 lg:col-span-1">
+        <div className="grid grid-cols-2 gap-2 p-3 xl:grid-cols-[minmax(12rem,1fr)_repeat(4,auto)]">
+          <div className="relative col-span-2 2xl:col-span-1">
             <Search
               aria-hidden="true"
               className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-600"
@@ -127,9 +136,17 @@ export default function AdminReceiptsLedger({
             <option value="prints">Prints</option>
           </select>
 
+          <MembershipTermFilter
+            className={CONTROL_CLASS}
+            includeUnassigned
+            label="Filter receipts by semester"
+            onChange={(termId) => onFilterChange("termId", termId)}
+            terms={terms}
+            value={filters.termId}
+          />
           <select
             aria-label="Filter archived receipts"
-            className={`${CONTROL_CLASS} col-span-2 lg:col-span-1`}
+            className={`${CONTROL_CLASS} col-span-2 2xl:col-span-1`}
             onChange={(event) => onFilterChange(
               "visibility",
               event.target.value as ReceiptVisibility,
@@ -225,18 +242,19 @@ export default function AdminReceiptsLedger({
         <div aria-label="Receipt list" className="border border-neutral-800">
           <div
             aria-hidden="true"
-            className={`hidden ${RECEIPT_GRID} gap-3 border-b border-neutral-800 bg-black/20 px-3 py-2 text-[9px] uppercase tracking-[0.14em] text-neutral-600 xl:grid`}
+            className={`hidden ${RECEIPT_GRID} gap-3 border-b border-neutral-800 bg-black/20 px-3 py-2 text-[9px] uppercase tracking-[0.14em] text-neutral-600 2xl:grid`}
           >
             <span>Status</span>
             <span>Receipt</span>
             <span>Customer</span>
+            <span>Semester</span>
             <span>Purchased</span>
             <span>Delivery</span>
             <span className="text-right">Amount</span>
             <span />
           </div>
           {receipts.map((receipt) => (
-            <ReceiptRow key={receipt.id} receipt={receipt} />
+            <ReceiptRow key={receipt.id} receipt={receipt} terms={terms} onTermAssigned={onTermAssigned} />
           ))}
         </div>
       )}
@@ -270,7 +288,9 @@ function ReceiptSkeleton() {
   );
 }
 
-function ReceiptRow({ receipt }: { receipt: AdminReceipt }) {
+function ReceiptRow({
+  onTermAssigned, receipt, terms,
+}: { onTermAssigned: () => Promise<void>; receipt: AdminReceipt; terms: MembershipTerm[] }) {
   const isMembership = receipt.kind === "membership";
   const receiptName = receipt.productName || "Purchase receipt";
   const customerName = receipt.customerName || "Customer unavailable";
@@ -281,8 +301,8 @@ function ReceiptRow({ receipt }: { receipt: AdminReceipt }) {
         aria-label={`View details for ${receiptName}`}
         className="cursor-pointer list-none px-3 py-3 outline-none transition-colors hover:bg-white/[0.025] focus-visible:bg-white/[0.03] [&::-webkit-details-marker]:hidden"
       >
-        <div className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 ${RECEIPT_GRID} xl:grid`}>
-          <div className="order-1 min-w-0 xl:order-1">
+        <div className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 ${RECEIPT_GRID} 2xl:grid`}>
+          <div className="order-1 min-w-0 2xl:order-1">
             <span
               className={`inline-flex border px-2 py-1 text-[9px] uppercase tracking-[0.12em] ${
                 STATUS_TONE[receipt.status] ??
@@ -293,7 +313,7 @@ function ReceiptRow({ receipt }: { receipt: AdminReceipt }) {
             </span>
           </div>
 
-          <div className="order-3 col-span-2 min-w-0 xl:order-2 xl:col-span-1">
+          <div className="order-3 col-span-2 min-w-0 2xl:order-2 2xl:col-span-1">
             <p className="truncate text-xs text-neutral-100">{receiptName}</p>
             <p className="mt-1 truncate text-[10px] text-neutral-600">
               {humanize(receipt.kind)}
@@ -307,7 +327,7 @@ function ReceiptRow({ receipt }: { receipt: AdminReceipt }) {
             )}
           </div>
 
-          <div className="order-4 col-span-2 min-w-0 xl:order-3 xl:col-span-1">
+          <div className="order-4 col-span-2 min-w-0 2xl:order-3 2xl:col-span-1">
             <p className="truncate text-xs text-neutral-300">{customerName}</p>
             {receipt.customerEmail && (
               <p className="mt-1 truncate text-[10px] text-neutral-500">
@@ -316,11 +336,15 @@ function ReceiptRow({ receipt }: { receipt: AdminReceipt }) {
             )}
           </div>
 
-          <p className="order-5 text-[10px] leading-5 text-neutral-500 xl:order-4">
-            {formatReceiptDate(receipt.purchasedAt)}
+          <p className="order-5 text-xs text-neutral-400 2xl:order-4">
+            <span className="2xl:sr-only">Semester </span>{receipt.termLabel || "Unassigned"}
+          </p>
+          <p className="order-6 text-[10px] leading-5 text-neutral-400 2xl:order-5">
+            {receipt.purchaseTimePrecision === "document_date" && <span className="block">Receipt dated</span>}
+            {formatReceiptPurchaseDate(receipt.purchasedAt, receipt.purchaseTimePrecision)}
           </p>
 
-          <div className="order-6 flex flex-col items-start gap-1 text-[10px] xl:order-5">
+          <div className="order-7 flex flex-col items-start gap-1 text-[10px] 2xl:order-6">
             <DeliveryState
               complete={isMembership ? Boolean(receipt.emailSentAt) : null}
               completeLabel="Email sent"
@@ -334,11 +358,11 @@ function ReceiptRow({ receipt }: { receipt: AdminReceipt }) {
             />
           </div>
 
-          <div className="order-2 flex items-center justify-self-end xl:contents">
-            <p className="text-sm text-neutral-200 xl:order-6 xl:justify-self-end">
+          <div className="order-2 flex items-center justify-self-end 2xl:contents">
+            <p className="text-sm text-neutral-200 2xl:order-7 2xl:justify-self-end">
               {formatReceiptAmount(receipt.amount)}
             </p>
-            <span className="flex size-9 items-center justify-center text-neutral-600 xl:order-7 xl:size-11">
+            <span className="flex size-9 items-center justify-center text-neutral-600 2xl:order-8 2xl:size-11">
               <ChevronDown
                 aria-hidden="true"
                 className="transition-transform group-open:rotate-180 motion-reduce:transition-none"
@@ -370,6 +394,14 @@ function ReceiptRow({ receipt }: { receipt: AdminReceipt }) {
           <ReceiptDatum label="Receipt ID" value={receipt.id} />
         </dl>
 
+        {(receipt.canAssignTerm || receipt.canRetryTerm) && (
+          <ReceiptSemesterRecovery
+            assignedTermId={receipt.canRetryTerm ? receipt.termId : null}
+            receiptId={receipt.id}
+            terms={terms}
+            onAssigned={onTermAssigned}
+          />
+        )}
         {receipt.error && (
           <p className="mt-3 flex items-start gap-2 break-words border-t border-neutral-800 pt-3 text-xs leading-5 text-red-300">
             <AlertTriangle

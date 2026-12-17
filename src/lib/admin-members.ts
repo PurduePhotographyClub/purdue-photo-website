@@ -14,6 +14,9 @@ export interface AdminMember {
   role: string;
   suspendedUntil: string | null;
   tier: string | null;
+  termId?: string | null;
+  termLabel?: string | null;
+  termStatus?: string | null;
 }
 
 export interface AdminMembersPageMeta {
@@ -43,6 +46,8 @@ interface BuildAdminMembersUrlOptions {
   perPage?: number;
   role?: string;
   status?: string;
+  termId?: string;
+  tier?: string;
 }
 
 function isPositiveInteger(value: unknown): value is number {
@@ -114,6 +119,8 @@ export function buildAdminMembersUrl({
   perPage = ADMIN_MEMBERS_PAGE_SIZE,
   role = "all",
   status = "all",
+  termId = "all",
+  tier = "all",
 }: BuildAdminMembersUrlOptions) {
   const searchParams = new URLSearchParams({
     format: "page",
@@ -124,5 +131,7 @@ export function buildAdminMembersUrl({
   if (status && status !== "all") searchParams.set("status", status);
   if (discordLinked) searchParams.set("discord_linked", "true");
   if (excludeSuspended) searchParams.set("exclude_suspended", "true");
+  if (termId !== "all") searchParams.set("term_id", termId);
+  if (tier !== "all") searchParams.set("tier", tier);
   return `/api/admin/members?${searchParams.toString()}`;
 }

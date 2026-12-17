@@ -6,6 +6,7 @@ import AdminReceiptsLedger, {
   type ReceiptFilterState,
 } from "./AdminReceiptsLedger";
 import AdminReceiptSettings from "./AdminReceiptSettings";
+import { useMembershipTerms } from "./MembershipTermFilter";
 import {
   ADMIN_RECEIPTS_PAGE_SIZE,
   buildAdminReceiptsUrl,
@@ -50,6 +51,7 @@ const INITIAL_FILTERS: ReceiptFilterState = {
   search: "",
   sort: "purchased_at",
   status: "all",
+  termId: "all",
   tier: "all",
   visibility: "active",
 };
@@ -70,6 +72,7 @@ async function fetchReceiptSettings(url: string) {
 }
 
 export default function AdminReceipts({ canManage }: { canManage: boolean }) {
+  const { terms, error: termsError } = useMembershipTerms();
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [pageNumber, setPage] = useState(1);
   const [saving, setSaving] = useState(false);
@@ -84,6 +87,7 @@ export default function AdminReceipts({ canManage }: { canManage: boolean }) {
     page: pageNumber,
     sort: filters.sort,
     status: filters.status,
+    termId: filters.termId,
     tier: filters.tier,
     visibility: filters.visibility,
   });
@@ -272,12 +276,15 @@ export default function AdminReceipts({ canManage }: { canManage: boolean }) {
         </p>
       )}
 
+      {termsError && <p role="alert" className="text-xs text-red-300">Could not load semesters.</p>}
       <AdminReceiptsLedger
         filters={filters}
         loading={receiptsLoading || receiptsRefreshing}
         onFilterChange={handleFilterChange}
         onPageChange={handlePageChange}
         page={visiblePage}
+        terms={terms}
+        onTermAssigned={async () => { await mutateReceipts(); }}
       />
 
       {settingsLoading && !settings ? (

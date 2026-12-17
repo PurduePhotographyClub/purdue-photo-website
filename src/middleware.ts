@@ -71,8 +71,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
       return withSecurityHeaders(context.redirect("/login"), pathname);
     }
 
-    if (user.membershipExpiresAt && new Date(user.membershipExpiresAt) < new Date()) {
-      context.locals.user = { ...user, tier: null, membershipExpiresAt: null };
+    if (user.membershipExpiresAt && new Date(user.membershipExpiresAt) <= new Date()) {
+      context.locals.user = { ...user, tier: null, membershipExpiresAt: null, activatedAt: null };
     }
 
     const currentUser = context.locals.user;

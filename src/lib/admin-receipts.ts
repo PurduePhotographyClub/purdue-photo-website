@@ -1,3 +1,5 @@
+import { CLUB_TIME_ZONE } from "./club-time.ts";
+import { formatDateOnly } from "./date-only.ts";
 import { DASHBOARD_PAGE_SIZE } from "./dashboard-pagination.ts";
 export const ADMIN_RECEIPTS_PAGE_SIZE = DASHBOARD_PAGE_SIZE;
 
@@ -5,17 +7,25 @@ const RECEIPT_CURRENCY_FORMATTER = new Intl.NumberFormat("en-US", {
   currency: "USD",
   style: "currency",
 });
+const PURCHASE_INSTANT_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: CLUB_TIME_ZONE,
+});
 const RECEIPT_DATE_FORMATTER = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeStyle: "short",
 });
 
+export type PurchaseTimePrecision = "instant" | "club_date" | "document_date";
 export type ReceiptDirection = "asc" | "desc";
 export type ReceiptVisibility = "active" | "archived" | "all";
 
 export interface AdminReceipt {
   amount: string | null;
   archivedAt: string | null;
+  canAssignTerm: boolean;
+  canRetryTerm: boolean;
   createdAt: string;
   customerEmail: string | null;
   customerName: string | null;
@@ -28,8 +38,11 @@ export interface AdminReceipt {
   orderId: string | null;
   productName: string | null;
   purchasedAt: string | null;
+  purchaseTimePrecision: PurchaseTimePrecision | null;
   sourceSender: string | null;
   status: string;
+  termId: string | null;
+  termLabel: string | null;
   tier: string | null;
   updatedAt: string;
 }
@@ -86,6 +99,7 @@ export interface AdminReceiptFilters {
   perPage?: number;
   sort: string;
   status: string;
+  termId?: string;
   tier: string;
   visibility: ReceiptVisibility;
 }
@@ -136,6 +150,8 @@ function normalizeReceipt(value: unknown): AdminReceipt | null {
   return {
     amount,
     archivedAt: readNullableString(receipt.archivedAt),
+    canAssignTerm: receipt.canAssignTerm === true,
+    canRetryTerm: receipt.canRetryTerm === true,
     createdAt: readRequiredString(receipt.createdAt),
     customerEmail: readNullableString(receipt.customerEmail),
     customerName: readNullableString(receipt.customerName),
@@ -148,8 +164,16 @@ function normalizeReceipt(value: unknown): AdminReceipt | null {
     orderId: readNullableString(receipt.orderId),
     productName: readNullableString(receipt.productName),
     purchasedAt: readNullableString(receipt.purchasedAt),
+    purchaseTimePrecision:
+      receipt.purchaseTimePrecision === "instant" ||
+      receipt.purchaseTimePrecision === "club_date" ||
+      receipt.purchaseTimePrecision === "document_date"
+        ? receipt.purchaseTimePrecision
+        : null,
     sourceSender: readNullableString(receipt.sourceSender),
     status: receipt.status,
+    termId: readNullableString(receipt.termId),
+    termLabel: readNullableString(receipt.termLabel),
     tier: readNullableString(receipt.tier),
     updatedAt: readRequiredString(receipt.updatedAt),
   };
@@ -202,6 +226,7 @@ export function buildAdminReceiptsUrl({
   perPage = ADMIN_RECEIPTS_PAGE_SIZE,
   sort,
   status,
+  termId = "all",
   tier,
   visibility,
 }: AdminReceiptFilters) {
@@ -212,6 +237,7 @@ export function buildAdminReceiptsUrl({
   searchParams.set("status", status);
   searchParams.set("kind", kind);
   searchParams.set("tier", tier);
+  if (termId !== "all") searchParams.set("term_id", termId);
   searchParams.set("delivery", delivery);
   searchParams.set("visibility", visibility);
   searchParams.set("sort", sort);
@@ -300,6 +326,18 @@ export function formatReceiptDate(value: string | null) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Invalid date";
   return RECEIPT_DATE_FORMATTER.format(date);
+}
+
+export function formatReceiptPurchaseDate(value: string | null, precision: PurchaseTimePrecision | null) {
+  if (!value) return formatReceiptDate(value);
+  if (precision === "club_date" || precision === "document_date") {
+    return formatDateOnly(value.slice(0, 10)) ?? "Not recorded";
+  }
+  if (precision === "instant") {
+    const date = new Date(value);
+    if (!Number.isNaN(date.getTime())) return PURCHASE_INSTANT_FORMATTER.format(date);
+  }
+  return formatReceiptDate(value);
 }
 
 export function formatReceiptAmount(value: string | null) {

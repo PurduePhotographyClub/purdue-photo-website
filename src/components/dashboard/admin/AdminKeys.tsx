@@ -1,5 +1,5 @@
 import PaginatedList from "@/components/dashboard/PaginatedList";
-import { useMemo, useReducer } from "react";
+import { useMemo, useReducer, useState } from "react";
 import useSWR from "swr";
 import { Search, Eye, EyeOff, Trash2, X, Copy, Check } from "lucide-react";
 import {
@@ -9,6 +9,9 @@ import {
   readErrorMessage,
   readJson
 } from "@/lib/http";
+import { clubDateTimeInputToUtcIso } from "@/lib/club-time";
+import { buildAdminKeysUrl, formatMembershipDate, type MembershipTerm } from "@/lib/membership-terms";
+import MembershipTermFilter, { useMembershipTerms } from "./MembershipTermFilter";
 import { createKeyedStateSetter, keyedStateReducer } from "@/lib/reducer-state";
 
 interface Key {
@@ -16,6 +19,7 @@ interface Key {
   key: string;
   tier: string;
   expiresAt: string;
+  termLabel?: string | null;
   createdAt: string;
   usedBy: string | null;
   usedAt: string | null;
@@ -28,6 +32,7 @@ interface Key {
 }
 
 interface GenerateKeyResponse {
+  expiresAt?: string;
   key: string;
 }
 
@@ -35,18 +40,8 @@ type KeyStatus = "available" | "used" | "expired";
 
 function getKeyStatus(k: Key): KeyStatus {
   if (k.usedBy) return "used";
-  if (new Date(k.expiresAt) < new Date()) return "expired";
+  if (new Date(k.expiresAt) <= new Date()) return "expired";
   return "available";
-}
-
-function formatDateTime(iso: string): string {
-  try {
-    const d = new Date(iso);
-    return d.toLocaleString("en-US", {
-      month: "short", day: "numeric", year: "numeric",
-      hour: "numeric", minute: "2-digit", hour12: true,
-    });
-  } catch { return iso; }
 }
 
 function formatDate(iso: string): string {
@@ -75,11 +70,13 @@ interface AdminKeysState {
   generating: boolean;
   tier: "member" | "facilities";
   expiresAt: string;
-  newKey: string | null;
+  newKey: GenerateKeyResponse | null;
   error: string;
   success: string;
   search: string;
   statusFilter: "all" | KeyStatus;
+  termFilter: string;
+  semesterId: string;
   roleFilter: string;
   showKeys: boolean;
   deleteTarget: Key | null;
@@ -96,6 +93,8 @@ const initialAdminKeysState: AdminKeysState = {
   success: "",
   search: "",
   statusFilter: "all",
+  termFilter: "all",
+  semesterId: "",
   roleFilter: "all",
   showKeys: false,
   deleteTarget: null,
@@ -130,10 +129,13 @@ interface GenerateKeyPanelProps {
   expiresAt: string;
   generating: boolean;
   inputClass: string;
-  newKey: string | null;
+  newKey: GenerateKeyResponse | null;
   onExpiresAtChange: (value: string) => void;
+  onSemesterChange: (value: string) => void;
   onGenerate: () => void;
   onTierChange: (value: "member" | "facilities") => void;
+  selectedTerm?: MembershipTerm;
+  terms: MembershipTerm[];
   tier: "member" | "facilities";
 }
 
@@ -143,8 +145,11 @@ function GenerateKeyPanel({
   inputClass,
   newKey,
   onExpiresAtChange,
+  onSemesterChange,
   onGenerate,
   onTierChange,
+  selectedTerm,
+  terms,
   tier,
 }: GenerateKeyPanelProps) {
   return (
@@ -158,22 +163,38 @@ function GenerateKeyPanel({
             <option value="facilities">Facilities</option>
           </select>
         </div>
+
         <div>
-          <label htmlFor="AdminKeys-expires" className="text-[10px] text-neutral-600 block mb-1">Expires</label>
-          <input id="AdminKeys-expires" type="datetime-local" value={expiresAt} onChange={(e) => onExpiresAtChange(e.target.value)} className={inputClass} />
+          <label htmlFor="AdminKeys-semester" className="mb-1 block text-xs text-neutral-400">Semester</label>
+          <select id="AdminKeys-semester" className={inputClass} disabled={generating} value={selectedTerm?.id ?? ""} onChange={(event) => onSemesterChange(event.target.value)}>
+            <option value="">Choose a semester</option>
+            {terms.map((term) => <option key={term.id} value={term.id}>{term.label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="AdminKeys-expires" className="mb-1 block text-xs text-neutral-400">Earlier redemption deadline (optional)</label>
+          <input id="AdminKeys-expires" aria-describedby="AdminKeys-deadline-hint" disabled={generating || !selectedTerm} type="datetime-local" step="1" value={expiresAt} onChange={(e) => onExpiresAtChange(e.target.value)} className={inputClass} />
         </div>
         <button type="button"
           onClick={onGenerate}
-          disabled={generating || !expiresAt}
+          disabled={generating || !selectedTerm}
           className="px-4 py-2 bg-white text-black text-[10px] tracking-[0.1em] uppercase hover:bg-neutral-200 disabled:opacity-30 transition-colors"
         >
-          Generate
+          {generating ? "Generating…" : "Generate"}
         </button>
       </div>
+      <p id="AdminKeys-deadline-hint" className="text-xs text-neutral-400">
+        {selectedTerm
+          ? `Redemption opens ${formatMembershipDate(selectedTerm.startsAt)} and closes ${formatMembershipDate(selectedTerm.endsAt)} by default. Times use Indianapolis time.`
+          : "Choose a published semester to see the redemption window."}
+      </p>
       {newKey && (
         <div className="bg-neutral-900 border border-neutral-700 p-3 mt-2">
           <p className="text-[10px] text-neutral-500 mb-1">New key (copy now):</p>
-          <code className="text-sm text-green-400 font-mono select-all">{newKey}</code>
+          <code className="text-sm text-green-400 font-mono select-all">{newKey.key}</code>
+          {newKey.expiresAt && (
+            <p className="mt-2 text-xs text-neutral-400">Redeem by {formatMembershipDate(newKey.expiresAt)}</p>
+          )}
         </div>
       )}
     </div>
@@ -186,7 +207,10 @@ interface AdminKeyFiltersProps {
   onSearchChange: (value: string) => void;
   onShowKeysToggle: () => void;
   onStatusFilterChange: (value: "all" | KeyStatus) => void;
+  onTermFilterChange: (value: string) => void;
   roleFilter: string;
+  termFilter: string;
+  terms: MembershipTerm[];
   search: string;
   showKeys: boolean;
   statusFilter: "all" | KeyStatus;
@@ -198,7 +222,10 @@ function AdminKeyFilters({
   onSearchChange,
   onShowKeysToggle,
   onStatusFilterChange,
+  onTermFilterChange,
   roleFilter,
+  termFilter,
+  terms,
   search,
   showKeys,
   statusFilter,
@@ -221,6 +248,7 @@ function AdminKeyFilters({
         <option value="used">Used</option>
         <option value="expired">Expired</option>
       </select>
+      <MembershipTermFilter className={inputClass} includeUnassigned label="Filter keys by semester" onChange={onTermFilterChange} terms={terms} value={termFilter} />
       <select aria-label="Filter keys by tier" value={roleFilter} onChange={(e) => onRoleFilterChange(e.target.value)} className={inputClass}>
         <option value="all">All tiers</option>
         <option value="member">Member</option>
@@ -258,7 +286,8 @@ function AdminKeysTable({ copiedId, filtered, onCopy, onDelete, showKeys, pagina
                 <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Tier</th>
                 <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Status</th>
                 <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Assigned / Used By</th>
-                <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Expires</th>
+                <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Semester</th>
+                <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Redeem by</th>
                 <th className="px-4 py-3 text-[9px] tracking-[0.2em] uppercase text-neutral-500 font-normal">Actions</th>
               </tr>
             </thead>
@@ -297,7 +326,7 @@ function AdminKeysTable({ copiedId, filtered, onCopy, onDelete, showKeys, pagina
                       </span>
                       {k.usedAt && (
                         <p className="text-[9px] text-neutral-600 mt-0.5">
-                          {formatDateTime(k.usedAt)}
+                          {formatMembershipDate(k.usedAt)}
                         </p>
                       )}
                     </td>
@@ -318,8 +347,9 @@ function AdminKeysTable({ copiedId, filtered, onCopy, onDelete, showKeys, pagina
                         <span className="text-[10px] text-neutral-700">None</span>
                       )}
                     </td>
+                    <td className="px-4 py-3 text-xs text-neutral-400">{k.termLabel || "Unassigned"}</td>
                     <td className="px-4 py-3">
-                      <p className="text-[10px] text-neutral-500">{formatDateTime(k.expiresAt)}</p>
+                      <p className="text-xs text-neutral-400">{formatMembershipDate(k.expiresAt) || "—"}</p>
                     </td>
                     <td className="px-4 py-3">
                       <button type="button"
@@ -390,8 +420,10 @@ function DeleteKeyModal({ deleteLoading, onClose, onDelete, showKeys, target }: 
   );
 }
 
+const EMPTY_KEYS: Key[] = [];
+
 export default function AdminKeys() {
-  const { data: keys = [], error: keysError, isLoading: loading, mutate: mutateKeys } = useSWR<Key[]>("/api/admin/keys", fetchJson, PUBLIC_API_SWR_OPTIONS);
+  const { terms, error: termsError } = useMembershipTerms();
   const [state, dispatchState] = useReducer(keyedStateReducer<AdminKeysState>, initialAdminKeysState);
   const {
     generating,
@@ -403,11 +435,23 @@ export default function AdminKeys() {
     search,
     statusFilter,
     roleFilter,
+    termFilter,
+    semesterId,
     showKeys,
     deleteTarget,
     deleteLoading,
     copiedId,
   } = state;
+  const { data: keys = EMPTY_KEYS, error: keysError, isLoading: loading, mutate: mutateKeys } = useSWR<Key[]>(
+    buildAdminKeysUrl(termFilter),
+    fetchJson,
+    { ...PUBLIC_API_SWR_OPTIONS, keepPreviousData: false },
+  );
+  const [openedAt] = useState(() => new Date().toISOString());
+  const generationTerms = terms.filter((term) => term.published && term.endsAt > openedAt);
+  const selectedTerm = generationTerms.find((term) => term.id === semesterId);
+  const setSemesterId = createKeyedStateSetter(dispatchState, "semesterId");
+  const setTermFilter = createKeyedStateSetter(dispatchState, "termFilter");
   const setGenerating = createKeyedStateSetter(dispatchState, "generating");
   const setTier = createKeyedStateSetter(dispatchState, "tier");
   const setExpiresAt = createKeyedStateSetter(dispatchState, "expiresAt");
@@ -453,18 +497,23 @@ export default function AdminKeys() {
   }, [keys]);
 
   const generateKey = async () => {
-    if (!expiresAt) return;
+    if (!selectedTerm) return;
+    const deadline = expiresAt ? clubDateTimeInputToUtcIso(expiresAt) : null;
+    if (expiresAt && (!deadline || deadline <= selectedTerm.startsAt || deadline > selectedTerm.endsAt)) {
+      setError("Choose an Indianapolis redemption deadline within the semester.");
+      return;
+    }
     setGenerating(true);
     setError("");
     try {
       const res = await fetchApi("/api/keys/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tier, expiresAt, discordId: "admin-manual" }),
+        body: JSON.stringify({ tier, semesterId, ...(deadline ? { expiresAt: deadline } : {}), discordId: "admin-manual" }),
       });
       if (res.ok) {
         const data = await readJson<GenerateKeyResponse>(res);
-        setNewKey(data.key);
+        setNewKey(data);
         void mutateKeys();
       } else {
         setError(await readErrorMessage(res, "Failed to generate key."));
@@ -502,11 +551,10 @@ export default function AdminKeys() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  if (loading) return <p className="text-xs text-neutral-500">Loading keys</p>;
-
   return (
     <div className="space-y-6">
       {(error || keysError) && <p className="text-xs text-red-400">{error || "Failed to load keys."}</p>}
+      {termsError && <p role="alert" className="text-xs text-red-300">Could not load semesters.</p>}
       {success && <p className="text-xs text-green-400">{success}</p>}
 
       <AdminKeyStats stats={stats} />
@@ -517,8 +565,16 @@ export default function AdminKeys() {
         inputClass={inputClass}
         newKey={newKey}
         onExpiresAtChange={setExpiresAt}
+        onSemesterChange={(value) => {
+          setSemesterId(value);
+          setExpiresAt("");
+          setNewKey(null);
+          setError("");
+        }}
         onGenerate={generateKey}
         onTierChange={setTier}
+        selectedTerm={selectedTerm}
+        terms={generationTerms}
         tier={tier}
       />
 
@@ -528,24 +584,27 @@ export default function AdminKeys() {
         onSearchChange={setSearch}
         onShowKeysToggle={() => setShowKeys((value) => !value)}
         onStatusFilterChange={setStatusFilter}
+        onTermFilterChange={setTermFilter}
+        termFilter={termFilter}
+        terms={terms}
         roleFilter={roleFilter}
         search={search}
         showKeys={showKeys}
         statusFilter={statusFilter}
       />
 
-      <p className="text-[10px] text-neutral-600 tracking-wider">
-        Showing {filtered.length} of {keys.length} keys
+      <p role="status" className="text-xs text-neutral-400">
+        {loading ? "Loading keys" : `Showing ${filtered.length} of ${keys.length} keys`}
       </p>
 
-      <AdminKeysTable
-        paginationKey={JSON.stringify([search, statusFilter, roleFilter])}
+      {!loading && !keysError && <AdminKeysTable
+        paginationKey={JSON.stringify([search, statusFilter, roleFilter, termFilter])}
         copiedId={copiedId}
         filtered={filtered}
         onCopy={copyKey}
         onDelete={setDeleteTarget}
         showKeys={showKeys}
-      />
+      />}
 
       {deleteTarget && (
         <DeleteKeyModal
