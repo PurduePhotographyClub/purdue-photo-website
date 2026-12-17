@@ -76,6 +76,7 @@ export function clubDateTimeToUtcIso(
   parts: ClubDateParts,
   hour: number,
   minute = 0,
+  second = 0,
 ) {
   const targetAsUtc = Date.UTC(
     parts.year,
@@ -83,7 +84,7 @@ export function clubDateTimeToUtcIso(
     parts.day,
     hour,
     minute,
-    0,
+    second,
     0,
   );
   let utcMs = targetAsUtc;
@@ -106,33 +107,35 @@ export function clubDateTimeToUtcIso(
 }
 
 export function clubDateTimeInputToUtcIso(value: string) {
-  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/);
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/);
   if (!match) return null;
 
-  const [, year, month, day, hour, minute] = match;
+  const [, year, month, day, hour, minute, second = "0"] = match;
   const expected = {
     day: Number(day),
     hour: Number(hour),
     minute: Number(minute),
     month: Number(month),
-    second: 0,
+    second: Number(second),
     year: Number(year),
   };
-  const iso = clubDateTimeToUtcIso(expected, expected.hour, expected.minute);
+  const iso = clubDateTimeToUtcIso(expected, expected.hour, expected.minute, expected.second);
   const actual = getClubDateTimeParts(new Date(iso));
 
   return actual.day === expected.day &&
     actual.hour === expected.hour &&
     actual.minute === expected.minute &&
+    actual.second === expected.second &&
     actual.month === expected.month &&
     actual.year === expected.year
     ? iso
     : null;
 }
 
-export function toClubDateTimeLocalValue(date: Date) {
+export function toClubDateTimeLocalValue(date: Date, includeSeconds = false) {
   const parts = getClubDateTimeParts(date);
-  return `${clubDatePartsToKey(parts)}T${String(parts.hour).padStart(2, "0")}:${String(parts.minute).padStart(2, "0")}`;
+  const minuteValue = `${clubDatePartsToKey(parts)}T${String(parts.hour).padStart(2, "0")}:${String(parts.minute).padStart(2, "0")}`;
+  return includeSeconds ? `${minuteValue}:${String(parts.second).padStart(2, "0")}` : minuteValue;
 }
 
 function getClubDateTimeParts(date: Date): ClubDateTimeParts {

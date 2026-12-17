@@ -1,10 +1,14 @@
 ---
 import DashboardLayout from '@/layouts/DashboardLayout.astro';
+import AdminMembershipRoleSync from '@/components/dashboard/admin/AdminMembershipRoleSync';
+import AdminMembershipTerms from '@/components/dashboard/admin/AdminMembershipTerms';
 import AdminMembership from '@/components/dashboard/admin/AdminMembership';
 export const prerender = false;
 ---
 
 <DashboardLayout title="Membership — Admin">
   <h1 class="text-sm tracking-[0.2em] uppercase text-neutral-400 mb-8">Manage Membership</h1>
+  <AdminMembershipTerms client:load />
+  <AdminMembershipRoleSync client:visible />
   <AdminMembership client:load />
 </DashboardLayout>

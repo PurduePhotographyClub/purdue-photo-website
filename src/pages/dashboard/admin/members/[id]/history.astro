@@ -1,0 +1,19 @@
+---
+import MembershipHistory from '@/components/dashboard/MembershipHistory';
+import DashboardLayout from '@/layouts/DashboardLayout.astro';
+
+export const prerender = false;
+
+const memberId = Astro.params.id;
+const staff = Astro.locals.user?.role === 'admin' || Astro.locals.user?.role === 'officer';
+if (!memberId || !staff) return new Response(null, { status: 404 });
+---
+
+<DashboardLayout title="Membership history — Admin">
+  <div class="mb-6">
+    <a href="/dashboard/admin/members" class="inline-flex min-h-11 items-center text-xs text-neutral-400 hover:text-white">
+      Back to members
+    </a>
+  </div>
+  <MembershipHistory client:load endpoint={`/api/admin/members/${encodeURIComponent(memberId)}/history`} />
+</DashboardLayout>

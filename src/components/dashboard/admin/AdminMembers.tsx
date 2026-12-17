@@ -17,8 +17,10 @@ import {
   readJson
 } from "@/lib/http";
 import { createKeyedStateSetter, keyedStateReducer } from "@/lib/reducer-state";
+import AdminMemberGrantDialog from "./AdminMemberGrantDialog";
 import AdminMemberProfileDialog from "./AdminMemberProfileDialog";
 import AdminMembersList from "./AdminMembersList";
+import { useMembershipTerms } from "./MembershipTermFilter";
 import ServiceManagerAssignments from "./ServiceManagerAssignments";
 
 type Member = AdminMember;
@@ -29,6 +31,7 @@ interface AvailableKey {
   tier: string;
   expiresAt: string;
   usedBy?: string | null;
+  termLabel?: string | null;
 }
 
 interface AdminMembersState {
@@ -37,6 +40,8 @@ interface AdminMembersState {
   search: string;
   roleFilter: string;
   statusFilter: string;
+  termFilter: string;
+  tierFilter: string;
   suspendTarget: Member | null;
   suspendDate: string;
   suspendLoading: boolean;
@@ -57,6 +62,8 @@ const initialAdminMembersState: AdminMembersState = {
   search: "",
   roleFilter: "all",
   statusFilter: "all",
+  termFilter: "all",
+  tierFilter: "all",
   suspendTarget: null,
   suspendDate: "",
   suspendLoading: false,
@@ -227,7 +234,7 @@ function AssignKeyModal({
               <option value="">Choose a key</option>
               {availableKeys.map((key) => (
                 <option key={key.id} value={key.id}>
-                  {key.key.slice(0, 4)}...{key.key.slice(-4)}, {key.tier}, expires {new Date(key.expiresAt).toLocaleDateString()}
+                  {key.termLabel ?? "Unassigned"} · {key.key.slice(0, 4)}...{key.key.slice(-4)}, {key.tier}, expires {new Date(key.expiresAt).toLocaleDateString()}
                 </option>
               ))}
             </select>
@@ -254,9 +261,17 @@ function AssignKeyModal({
 }
 
 const EMPTY_ADMIN_MEMBERS: Member[] = [];
+const EMPTY_MEMBER_PAGE = {
+  hasNextPage: false,
+  hasPreviousPage: false,
+  page: 1,
+  perPage: ADMIN_MEMBERS_PAGE_SIZE,
+  total: 0,
+  totalPages: 1,
+};
 const ADMIN_MEMBERS_SWR_OPTIONS = {
   ...PUBLIC_API_SWR_OPTIONS,
-  keepPreviousData: true,
+  keepPreviousData: false,
 };
 
 async function fetchAdminMembersPage([url, search]: readonly [string, string]) {
@@ -270,6 +285,8 @@ async function fetchAdminMembersPage([url, search]: readonly [string, string]) {
 
 export default function AdminMembers() {
   const [page, setPage] = useState(1);
+  const [grantTarget, setGrantTarget] = useState<Member | null>(null);
+  const { terms, error: termsError } = useMembershipTerms();
   const [state, dispatchState] = useReducer(keyedStateReducer<AdminMembersState>, initialAdminMembersState);
   const {
     error,
@@ -277,6 +294,8 @@ export default function AdminMembers() {
     search,
     roleFilter,
     statusFilter,
+    termFilter,
+    tierFilter,
     suspendTarget,
     suspendDate,
     suspendLoading,
@@ -295,6 +314,8 @@ export default function AdminMembers() {
   const setSearch = createKeyedStateSetter(dispatchState, "search");
   const setRoleFilter = createKeyedStateSetter(dispatchState, "roleFilter");
   const setStatusFilter = createKeyedStateSetter(dispatchState, "statusFilter");
+  const setTermFilter = createKeyedStateSetter(dispatchState, "termFilter");
+  const setTierFilter = createKeyedStateSetter(dispatchState, "tierFilter");
   const setSuspendTarget = createKeyedStateSetter(dispatchState, "suspendTarget");
   const setSuspendDate = createKeyedStateSetter(dispatchState, "suspendDate");
   const setSuspendLoading = createKeyedStateSetter(dispatchState, "suspendLoading");
@@ -314,6 +335,8 @@ export default function AdminMembers() {
     perPage: ADMIN_MEMBERS_PAGE_SIZE,
     role: roleFilter,
     status: statusFilter,
+    termId: termFilter,
+    tier: tierFilter,
   });
   const {
     data: membersPage,
@@ -500,12 +523,19 @@ export default function AdminMembers() {
     setStatusFilter(value);
     setPage(1);
   };
+  const changeTermFilter = (value: string) => {
+    setTermFilter(value);
+    if (statusFilter === "revoked" || statusFilter === "unactivated") setStatusFilter("all");
+    setPage(1);
+  };
+  const changeTierFilter = (value: string) => {
+    setTierFilter(value);
+    setPage(1);
+  };
   const changePage = (nextPage: number) => {
     if (!membersPage || nextPage < 1 || nextPage > membersPage.meta.totalPages) return;
     setPage(nextPage);
   };
-
-  if (!membersPage && loading) return <p className="text-xs text-neutral-500">Loading members</p>;
 
   return (
     <div className="space-y-4">
@@ -513,30 +543,36 @@ export default function AdminMembers() {
       {success && <p className="text-xs text-green-400">{success}</p>}
 
       <ServiceManagerAssignments />
+      {termsError && <p role="alert" className="text-xs text-red-300">Could not load semesters.</p>}
 
-      {membersPage && (
-        <AdminMembersList
+      <AdminMembersList
           currentUserId={currentUserId}
           currentUserRole={currentUserRole}
           inputClass={inputClass}
           members={members}
-          meta={membersPage.meta}
+          meta={membersPage?.meta ?? EMPTY_MEMBER_PAGE}
+          loading={loading}
           onAssignKey={openAssignKey}
           onDeleteRequest={setDeleteTarget}
           onEditProfile={setProfileTarget}
+          onGrant={setGrantTarget}
           onPageChange={changePage}
           onResetTier={resetTier}
           onRoleChange={updateRole}
           onRoleFilterChange={changeRoleFilter}
           onSearchChange={changeSearch}
           onStatusFilterChange={changeStatusFilter}
+          onTermFilterChange={changeTermFilter}
+          onTierFilterChange={changeTierFilter}
           onSuspendRequest={setSuspendTarget}
           onUnsuspend={handleUnsuspend}
           roleFilter={roleFilter}
           search={search}
           statusFilter={statusFilter}
+          termFilter={termFilter}
+          terms={terms}
+          tierFilter={tierFilter}
         />
-      )}
 
       {suspendTarget && (
         <SuspendMemberModal
@@ -573,6 +609,20 @@ export default function AdminMembers() {
           onSelectedKeyChange={setSelectedKeyId}
           selectedKeyId={selectedKeyId}
           target={assignTarget}
+        />
+      )}
+
+      {grantTarget && (
+        <AdminMemberGrantDialog
+          key={grantTarget.id}
+          member={grantTarget}
+          terms={terms}
+          onClose={() => setGrantTarget(null)}
+          onGranted={async () => {
+            setGrantTarget(null);
+            setSuccess(`Membership saved for ${grantTarget.name}.`);
+            await refreshMembers();
+          }}
         />
       )}
 

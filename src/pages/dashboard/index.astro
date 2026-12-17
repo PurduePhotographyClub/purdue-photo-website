@@ -1,6 +1,8 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import DarkroomOverview from '../../components/dashboard/DarkroomOverview';
+import MembershipHistory from '../../components/dashboard/MembershipHistory';
+import { CLUB_TIME_ZONE } from '@/lib/club-time';
 import DashboardHomePanels from '../../components/dashboard/DashboardHomePanels';
 import {
   ArrowRight,
@@ -23,6 +25,7 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',
   year: 'numeric',
+  timeZone: CLUB_TIME_ZONE,
 });
 
 const roleLabels: Record<typeof user.role, string> = {
@@ -122,5 +125,6 @@ const statusCards = [
     </section>
 
     <DashboardHomePanels client:load />
+    <MembershipHistory client:visible endpoint="/api/membership/history" />
   </div>
 </DashboardLayout>
