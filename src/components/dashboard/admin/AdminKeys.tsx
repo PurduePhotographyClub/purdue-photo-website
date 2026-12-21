@@ -185,7 +185,7 @@ function GenerateKeyPanel({
       </div>
       <p id="AdminKeys-deadline-hint" className="text-xs text-neutral-400">
         {selectedTerm
-          ? `Redemption opens ${formatMembershipDate(selectedTerm.startsAt)} and closes ${formatMembershipDate(selectedTerm.endsAt)} by default. Times use Indianapolis time.`
+          ? `Redemption opens ${formatMembershipDate(selectedTerm.startsAt)} and closes ${formatMembershipDate(selectedTerm.endsAt)} by default.`
           : "Choose a published semester to see the redemption window."}
       </p>
       {newKey && (
@@ -503,6 +503,7 @@ export default function AdminKeys() {
       setError("Choose an Indianapolis redemption deadline within the semester.");
       return;
     }
+    if (!window.confirm(`Generate an activation key for ${selectedTerm.label}?`)) return;
     setGenerating(true);
     setError("");
     try {

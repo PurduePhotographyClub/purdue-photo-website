@@ -129,11 +129,13 @@ function TermEditor({
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saving) return;
     if (!ready.term) {
       setError(ready.error);
       return;
     }
 
+    if (ready.term.published && !window.confirm(`Publish ${ready.term.label}? Its access and sales dates will be locked.`)) return;
     setSaving(true);
     try {
       const { term } = await fetchJson<{ term: MembershipTerm }>(MEMBERSHIP_TERMS_URL, {

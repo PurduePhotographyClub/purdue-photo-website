@@ -110,6 +110,7 @@ function AdminMemberProfileForm({
 
   const removeAvatar = async () => {
     if (avatarBusy) return;
+    if (!window.confirm("Remove this member’s profile picture?")) return;
     setError("");
     onSuccessChange("");
     setAvatarBusy(true);

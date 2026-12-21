@@ -153,6 +153,8 @@ export default function DarkroomScheduleCalendar({
     slot: DarkroomScheduleSlot,
     method: "DELETE" | "POST",
   ) => {
+    const message = method === "POST" ? "Join this darkroom session?" : "Leave this darkroom session and release your spot?";
+    if (!window.confirm(message)) return;
     setState({ busySlotId: slot.id, error: "", notice: "", syncWarning: "" });
 
     try {

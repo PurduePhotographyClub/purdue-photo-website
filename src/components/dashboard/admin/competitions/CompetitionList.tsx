@@ -24,8 +24,8 @@ const dangerActionClass = "inline-flex min-h-11 items-center justify-center gap-
 interface CompetitionListProps {
   archivingCompetitionId: string | null;
   competitions: Competition[];
-  onAdvanceStatus: (id: string, status: CompetitionStatus) => void;
-  onArchiveDiscordForum: (competitionId: string) => void;
+  onAdvanceStatus: (competition: Competition, status: CompetitionStatus) => void;
+  onArchiveDiscordForum: (competition: Competition) => void;
   onCompetitionEdit: (competition: Competition) => void;
   onDeleteRequest: (competition: Competition) => void;
   onResultEdit: (competitionId: string, result: CompetitionResult) => void;
@@ -92,7 +92,7 @@ export default function CompetitionList({
                 {nextStatus && (
                   <button
                     type="button"
-                    onClick={() => onAdvanceStatus(competition.id, nextStatus)}
+                    onClick={() => onAdvanceStatus(competition, nextStatus)}
                     className={primaryActionClass}
                   >
                     {STATUS_ACTION_LABELS[nextStatus]}
@@ -125,7 +125,7 @@ export default function CompetitionList({
                       <button
                         type="button"
                         disabled={archivingCompetitionId === competition.id}
-                        onClick={() => onArchiveDiscordForum(competition.id)}
+                        onClick={() => onArchiveDiscordForum(competition)}
                         className={secondaryActionClass}
                       >
                         <Archive size={12} />

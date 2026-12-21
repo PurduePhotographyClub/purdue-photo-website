@@ -257,7 +257,8 @@ function ServiceManagerScopeEditor({
   };
 
   const save = async () => {
-    if (hasDuplicate) return;
+    if (status === "saving" || hasDuplicate) return;
+    if (!window.confirm(`Update ${SCOPE_LABELS[scope].toLowerCase()} request managers? This changes who can manage requests.`)) return;
     setStatus("saving");
     setError("");
     try {

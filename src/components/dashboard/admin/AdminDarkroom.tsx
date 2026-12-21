@@ -428,6 +428,7 @@ export default function AdminDarkroom() {
   const handleAdjust = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!adjustUserId || !adjustAmount) return;
+    if (!window.confirm(`Apply a ${adjustAmount} roll credit adjustment to this member?`)) return;
     setAdjusting(true);
     setError("");
     setSuccess("");

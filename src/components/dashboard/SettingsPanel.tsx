@@ -447,7 +447,8 @@ function SecurityPanel({
           </PaginatedList>
         )}
 
-        <div className="space-y-3">
+        <div className="mt-6 space-y-3">
+          <h3 className="text-sm text-neutral-200">Add a passkey</h3>
           <input aria-label="Passkey name"
             type="text"
             value={passkeyName}
@@ -567,7 +568,7 @@ function DangerPanel({
       <p className="text-[9px] tracking-[0.3em] uppercase text-red-900 mb-1">Danger Zone</p>
       <h2 className="text-sm tracking-wider text-red-400 mb-2">Delete Account</h2>
       <p className="text-xs text-neutral-500 mb-4">
-        Permanently delete your account and associated data, including gallery photos, your public profile and profile image, sessions, and equipment listings. Historical competition entries are retained without your identity. This action cannot be undone.
+        Permanently delete your account, public profile, gallery photos, linked competition photos and results, and equipment listings. This action cannot be undone.
       </p>
       <p className="text-[10px] text-neutral-600 mb-4">
         Active or pending equipment loans must be resolved before you can delete your account.
@@ -729,6 +730,7 @@ export default function SettingsPanel({ initialUser }: SettingsPanelProps) {
   };
 
   const handleDeletePasskey = async (id: string) => {
+    if (!window.confirm("Remove this passkey? It can no longer be used to sign in.")) return;
     setPasskeyError("");
     const { error } = await authClient.passkey.deletePasskey({ id });
     if (error) {
@@ -787,6 +789,7 @@ export default function SettingsPanel({ initialUser }: SettingsPanelProps) {
   };
 
   const handleDisable2FA = async () => {
+    if (loading || !window.confirm("Disable two-factor authentication? Your authenticator and backup codes will stop working.")) return;
     setError("");
     setLoading(true);
 
@@ -809,7 +812,7 @@ export default function SettingsPanel({ initialUser }: SettingsPanelProps) {
     "w-full px-4 py-3 bg-white/[0.02] border border-neutral-800 text-sm text-neutral-100 placeholder-neutral-600 focus:outline-none focus:border-neutral-600 transition-colors";
 
   const handleDeleteAccount = async () => {
-    if (deleteInput !== "DELETE") return;
+    if (deleteLoading || deleteInput !== "DELETE") return;
     setDeleteError("");
     setDeleteLoading(true);
 
@@ -834,6 +837,7 @@ export default function SettingsPanel({ initialUser }: SettingsPanelProps) {
   };
 
   const handleUnlinkDiscord = async () => {
+    if (discordUnlinkLoading || !window.confirm("Unlink Discord? This signs you out and removes your linked Discord roles.")) return;
     setDiscordLinkError("");
     setDiscordUnlinkLoading(true);
 

@@ -873,13 +873,13 @@ function RollCreditsBanner({ activeTab, credits, onRequestRolls }: RollCreditsBa
         <p className={`text-sm font-bold ${credits <= 3 ? "text-red-400" : "text-neutral-100"}`}>
           {credits <= 0 ? "No rolls remaining" : credits <= 5 ? "Low balance" : "Rolls available"}
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-neutral-500">
-          {credits <= 5
-            ? activeTab === "requests"
+        {credits <= 5 && (
+          <p className="mt-1 text-xs leading-relaxed text-neutral-500">
+            {activeTab === "requests"
               ? "Use the form below to request more rolls."
-              : "Request more rolls before your next development."
-            : "Ready to log your next development."}
-        </p>
+              : "Request more rolls before your next development."}
+          </p>
+        )}
       </div>
       {credits <= 5 && activeTab !== "requests" && (
         <button type="button"

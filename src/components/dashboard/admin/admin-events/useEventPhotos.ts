@@ -119,6 +119,7 @@ export function useEventPhotos(eventId: string | null) {
 
   const deletePhoto = async (photoId: string) => {
     if (!eventId || busyPhotoId) return;
+    if (!window.confirm("Delete this event photo? It will be removed from the event page.")) return;
     setError("");
     setNotice("");
     setBusyPhotoId(photoId);

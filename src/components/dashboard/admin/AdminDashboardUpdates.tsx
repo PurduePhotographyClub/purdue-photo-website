@@ -127,6 +127,10 @@ export default function AdminDashboardUpdates() {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    const message = editingUpdate
+      ? "Publish this change? Members who dismissed the original update will see it again."
+      : "Send this dashboard update to members?";
+    if (submitState === "loading" || !window.confirm(message)) return;
     dispatch({ type: "patch", value: { notice: "", submitState: "loading" } });
 
     try {

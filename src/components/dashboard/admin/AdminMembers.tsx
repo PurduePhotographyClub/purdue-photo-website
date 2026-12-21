@@ -153,7 +153,7 @@ function DeleteMemberModal({ confirmText, inputClass, loading, onClose, onConfir
           Permanently delete <span className="text-red-400">{target.name}</span> ({target.email})
         </p>
         <p className="text-[10px] text-neutral-600 mb-4">
-          This will remove their account, photos, public profile, profile image, sessions, and revoke any activation keys they used. This cannot be undone.
+          This removes their account, public profile, gallery photos, linked competition photos and results, and equipment listings. Their activation keys will be revoked. This action cannot be undone.
         </p>
         <label htmlFor="AdminMembers-type-delete-to-confirm" className="text-[10px] tracking-wider uppercase text-neutral-500 block mb-1">
           Type DELETE to confirm
@@ -366,6 +366,8 @@ export default function AdminMembers() {
   };
 
   const updateRole = async (id: string, role: string) => {
+    const member = members.find((candidate) => candidate.id === id);
+    if (!member || member.role === role || !window.confirm(`Change ${member.name}’s role to ${role}?`)) return;
     setError("");
     try {
       const res = await fetchApi(`/api/admin/members/${id}`, {
@@ -384,6 +386,7 @@ export default function AdminMembers() {
   };
 
   const resetTier = async (m: Member) => {
+    if (!window.confirm(`Remove ${m.name}’s membership tier and expiration date? This removes their membership access.`)) return;
     setError("");
     try {
       const res = await fetchApi(`/api/admin/members/${m.id}`, {
@@ -429,6 +432,7 @@ export default function AdminMembers() {
   };
 
   const handleUnsuspend = async (m: Member) => {
+    if (!window.confirm(`Lift ${m.name}’s suspension and restore their access?`)) return;
     setError("");
     try {
       const res = await fetchApi(`/api/admin/members/${m.id}`, {
@@ -447,7 +451,7 @@ export default function AdminMembers() {
   };
 
   const handleDelete = async () => {
-    if (!deleteTarget || deleteConfirm !== "DELETE") return;
+    if (deleteLoading || !deleteTarget || deleteConfirm !== "DELETE") return;
     setDeleteLoading(true);
     setError("");
     try {

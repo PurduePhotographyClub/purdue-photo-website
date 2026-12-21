@@ -43,3 +43,21 @@ test("competition pagination stays outside competition links", () => {
     if (ts.isJsxElement(parent)) assert.notEqual(parent.openingElement.tagName.getText(), "a");
   }
 });
+
+test("passkey creation has a heading and space below the saved passkey pager", async () => {
+  const settings = await readJsxElements("../src/components/dashboard/SettingsPanel.tsx");
+  const pager = settings.find(element =>
+    element.tagName.getText() === "PaginatedList" && attribute(element, "label")?.initializer?.text === "Passkeys",
+  );
+  const nameInput = settings.find(element =>
+    attribute(element, "aria-label")?.initializer?.text === "Passkey name",
+  );
+  assert.ok(pager);
+  assert.ok(nameInput);
+  const form = nameInput.parent;
+  assert.ok(ts.isJsxElement(form));
+  assert.match(attribute(form.openingElement, "className")?.initializer?.text ?? "", /\bmt-6\b/);
+  assert.ok(form.getStart() > pager.getEnd());
+  const heading = form.children.find(child => ts.isJsxElement(child) && child.openingElement.tagName.getText() === "h3");
+  assert.equal(heading?.children[0]?.getText().trim(), "Add a passkey");
+});
