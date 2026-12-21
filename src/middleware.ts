@@ -48,12 +48,13 @@ const SECURITY_HEADERS = new Map([
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
+  const normalizedPathname = normalizePathname(pathname);
 
-  if (pathname.startsWith("/_astro/") || pathname.startsWith("/favicon")) {
-    return withSecurityHeaders(await next(), pathname);
+  if (normalizedPathname.startsWith("/_astro/") || normalizedPathname.startsWith("/favicon")) {
+    return withSecurityHeaders(await next(), normalizedPathname);
   }
 
-  const { user, session, managerScopes } = shouldResolveSession(pathname)
+  const { user, session, managerScopes } = shouldResolveSession(normalizedPathname)
     ? await resolveSession(context.request, context.url)
     : { user: null, session: null, managerScopes: [] };
   context.locals.user = user;
@@ -61,14 +62,19 @@ export const onRequest = defineMiddleware(async (context, next) => {
   context.locals.managerScopes = managerScopes;
 
   if (user?.suspendedUntil && new Date(user.suspendedUntil) > new Date()) {
-    if (pathname.startsWith("/dashboard") || pathname === "/activate" || pathname === "/login") {
-      return withSecurityHeaders(context.redirect("/403"), pathname);
+    if (
+      normalizedPathname === "/dashboard" ||
+      normalizedPathname.startsWith("/dashboard/") ||
+      normalizedPathname === "/activate" ||
+      normalizedPathname === "/login"
+    ) {
+      return withSecurityHeaders(context.redirect("/403"), normalizedPathname);
     }
   }
 
-  if (pathname.startsWith("/dashboard")) {
+  if (normalizedPathname === "/dashboard" || normalizedPathname.startsWith("/dashboard/")) {
     if (!user || !session) {
-      return withSecurityHeaders(context.redirect("/login"), pathname);
+      return withSecurityHeaders(context.redirect("/login"), normalizedPathname);
     }
 
     if (user.membershipExpiresAt && new Date(user.membershipExpiresAt) <= new Date()) {
@@ -77,27 +83,27 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
     const currentUser = context.locals.user;
     if (!currentUser) {
-      return withSecurityHeaders(context.redirect("/login"), pathname);
+      return withSecurityHeaders(context.redirect("/login"), normalizedPathname);
     }
 
     const isVerified = isAccountVerified(currentUser);
-    if (!isVerified && pathname !== DASHBOARD_VERIFY_PATH) {
-      return withSecurityHeaders(context.redirect(DASHBOARD_VERIFY_PATH), pathname);
+    if (!isVerified && normalizedPathname !== DASHBOARD_VERIFY_PATH) {
+      return withSecurityHeaders(context.redirect(DASHBOARD_VERIFY_PATH), normalizedPathname);
     }
 
-    if (isVerified && pathname === DASHBOARD_VERIFY_PATH) {
-      return withSecurityHeaders(context.redirect("/dashboard"), pathname);
+    if (isVerified && normalizedPathname === DASHBOARD_VERIFY_PATH) {
+      return withSecurityHeaders(context.redirect("/dashboard"), normalizedPathname);
     }
 
-    if (pathname.startsWith("/dashboard/admin")) {
+    if (normalizedPathname === "/dashboard/admin" || normalizedPathname.startsWith("/dashboard/admin/")) {
       const role = currentUser.role;
-      if (!canAccessAdminPath(role, managerScopes, pathname)) {
-        return withSecurityHeaders(context.redirect("/403"), pathname);
+      if (!canAccessAdminPath(role, managerScopes, normalizedPathname)) {
+        return withSecurityHeaders(context.redirect("/403"), normalizedPathname);
       }
 
-      if (pathname === "/dashboard/admin" || pathname === "/dashboard/admin/") {
+      if (normalizedPathname === "/dashboard/admin") {
         const defaultAdminPath = getDefaultAdminPath(role, managerScopes);
-        return withSecurityHeaders(context.redirect(defaultAdminPath ?? "/403"), pathname);
+        return withSecurityHeaders(context.redirect(defaultAdminPath ?? "/403"), normalizedPathname);
       }
     }
 
@@ -107,16 +113,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
       "/dashboard/competitions",
     ];
 
-    if (!isActivated && memberOnlyRoutes.some((route) => pathname.startsWith(route))) {
-      return withSecurityHeaders(context.redirect("/403"), pathname);
+    if (!isActivated && memberOnlyRoutes.some((route) => normalizedPathname.startsWith(route))) {
+      return withSecurityHeaders(context.redirect("/403"), normalizedPathname);
     }
   }
 
-  if (pathname === "/activate" && user && session && !isAccountVerified(user)) {
-    return withSecurityHeaders(context.redirect(DASHBOARD_VERIFY_PATH), pathname);
+  if (normalizedPathname === "/activate" && user && session && !isAccountVerified(user)) {
+    return withSecurityHeaders(context.redirect(DASHBOARD_VERIFY_PATH), normalizedPathname);
   }
 
-  return withSecurityHeaders(await next(), pathname);
+  return withSecurityHeaders(await next(), normalizedPathname);
 });
 
 function withSecurityHeaders(response: Response, pathname: string) {
@@ -170,13 +176,18 @@ async function resolveSession(request: Request, currentUrl: URL): Promise<Requir
   }
 
   try {
+    const clientIp = request.headers.get("cf-connecting-ip");
+    const sessionHeaders: Record<string, string> = {
+      Accept: "application/json",
+      Cookie: cookie,
+      "x-forwarded-host": currentUrl.host,
+      "x-forwarded-proto": currentUrl.protocol.replace(":", ""),
+    };
+    if (clientIp) {
+      sessionHeaders["x-forwarded-for"] = clientIp;
+    }
     const sessionRequestInit: RequestInit = {
-      headers: {
-        Accept: "application/json",
-        Cookie: cookie,
-        "x-forwarded-host": currentUrl.host,
-        "x-forwarded-proto": currentUrl.protocol.replace(":", ""),
-      },
+      headers: sessionHeaders,
     };
     const dashboardSessionResponse = await fetchApi(
       new URL("/api/dashboard/session", currentUrl.origin),
@@ -214,7 +225,7 @@ function createApiWorkerRequest(url: URL, init: RequestInit) {
 }
 
 function withInternalToken(init: RequestInit) {
-  const token = env.INTERNAL_TOKEN?.trim();
+  const token = env.WEBSITE_PROXY_INTERNAL_TOKEN?.trim() || env.INTERNAL_TOKEN?.trim();
   if (!token) {
     return init;
   }

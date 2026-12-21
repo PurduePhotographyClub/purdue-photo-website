@@ -20,6 +20,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { fetchApi, fetchJson, readErrorMessage } from "@/lib/http";
+import { getSafeHref } from "@/lib/safe-url";
 import {
   patchNotificationReadState,
   revalidateNotificationCaches,
@@ -552,12 +553,13 @@ function NotificationRow({
   const meta = categoryMeta[notification.category] ?? categoryMeta.dashboard;
   const Icon = meta.icon;
   const isUnread = !notification.readAt;
+  const safeHref = getSafeHref(notification.href) ?? "/dashboard";
 
   return (
     <li className={`bg-neutral-950 transition-colors ${isUnread ? "bg-white/[0.025]" : ""}`}>
       <div className="grid gap-4 px-4 py-4 transition-colors hover:bg-white/[0.03] sm:grid-cols-[auto_1fr_auto]">
         <a
-          href={notification.href}
+          href={safeHref}
           onClick={() => {
             if (isUnread && !isBusy) {
               void onMarkRead([notification.id]);
@@ -581,7 +583,7 @@ function NotificationRow({
             )}
           </div>
           <a
-            href={notification.href}
+            href={safeHref}
             onClick={() => {
               if (isUnread && !isBusy) {
                 void onMarkRead([notification.id]);

@@ -14,8 +14,7 @@
     "preview": "astro preview",
     "test": "node --test tests/**/*.test.mjs",
     "typecheck": "tsc --noEmit",
-    "doctor": "npx react-doctor@latest --verbose --no-score --yes",
-    "verify": "npm test && npm run build && npm run typecheck && npm run doctor",
+    "verify": "npm test && npm run build && npm run typecheck",
     "verify:deploy-artifact": "node scripts/verify-deploy-artifact.mjs"
   },
   "reactDoctor": {

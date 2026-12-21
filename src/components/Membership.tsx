@@ -2,6 +2,7 @@ import useSWR from "swr";
 import { Check, ExternalLink, Film, KeyRound, Mail, Monitor, Shield, ShoppingCart } from "lucide-react";
 import { DEFAULT_MEMBERSHIP_TIERS, type MembershipTierContent } from "../lib/membership-content";
 import { fetchPublicJson, PUBLIC_API_SWR_OPTIONS } from "@/lib/http";
+import { getSafeHref } from "@/lib/safe-url";
 
 interface Props {
   currentTier?: string | null;
@@ -55,11 +56,12 @@ function isExternalHref(href: string) {
 }
 
 function getTierCta(tier: MembershipTierContent, isLoggedIn?: boolean) {
-  if (tier.buyUrl) {
+  const safeBuyUrl = getSafeHref(tier.buyUrl);
+  if (safeBuyUrl) {
     return {
-      href: tier.buyUrl,
+      href: safeBuyUrl,
       label: `Buy ${tier.name}`,
-      external: isExternalHref(tier.buyUrl),
+      external: isExternalHref(safeBuyUrl),
     };
   }
 
@@ -170,17 +172,21 @@ export default function Membership({ currentTier, currentRole, isLoggedIn }: Pro
                 )}
                 {canUpgradeToFacilities && (
                   <div className="mt-8 grid grid-cols-1 gap-2">
-                    {tier.buyUrl && (
-                      <a
-                        href={tier.buyUrl}
-                        target={isExternalHref(tier.buyUrl) ? "_blank" : undefined}
-                        rel={isExternalHref(tier.buyUrl) ? "noreferrer" : undefined}
-                    className="flex min-h-11 w-full items-center justify-center gap-2 bg-white py-3 text-xs uppercase tracking-[0.3em] text-black transition-all duration-300 hover:bg-neutral-200 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-neutral-400"
-                      >
-                        Buy Upgrade
-                        {isExternalHref(tier.buyUrl) && <ExternalLink size={12} />}
-                      </a>
-                    )}
+                    {(() => {
+                      const safeBuyUrl = getSafeHref(tier.buyUrl);
+                      if (!safeBuyUrl) return null;
+                      return (
+                        <a
+                          href={safeBuyUrl}
+                          target={isExternalHref(safeBuyUrl) ? "_blank" : undefined}
+                          rel={isExternalHref(safeBuyUrl) ? "noreferrer" : undefined}
+                          className="flex min-h-11 w-full items-center justify-center gap-2 bg-white py-3 text-xs uppercase tracking-[0.3em] text-black transition-all duration-300 hover:bg-neutral-200 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-neutral-400"
+                        >
+                          Buy Upgrade
+                          {isExternalHref(safeBuyUrl) && <ExternalLink size={12} />}
+                        </a>
+                      );
+                    })()}
                     <a
                       href="/activate"
                       className="flex min-h-11 w-full items-center justify-center border border-neutral-700 py-3 text-xs uppercase tracking-[0.3em] text-neutral-400 transition-all duration-300 hover:border-white hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-neutral-400"

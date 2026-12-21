@@ -1,5 +1,6 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { fetchApi, readErrorMessage } from "@/lib/http";
+import { getSafeDiscordRedirectUrl } from "@/lib/safe-url";
 
 interface AccountVerificationGateProps {
   name?: string | null;
@@ -35,7 +36,13 @@ export default function AccountVerificationGate({ name }: AccountVerificationGat
 
       const data = await response.json().catch(() => null) as { url?: string } | null;
       if (data?.url) {
-        window.location.href = data.url;
+        const safeUrl = getSafeDiscordRedirectUrl(data.url, window.location.origin);
+        if (!safeUrl) {
+          setMessages({ notice: "", error: "Discord returned an unexpected redirect destination." });
+          setDiscordLoading(false);
+          return;
+        }
+        window.location.href = safeUrl;
         return;
       }
 

@@ -7,6 +7,7 @@ import {
 } from "react";
 import { Menu, X, Mail, ExternalLink, UserCircle, LogIn, UserPlus } from "lucide-react";
 import { authClient } from "../lib/auth-client";
+import { broadcastSignOut } from "../lib/auth-sync";
 import { CLUB_LOGO_SRC, USE_CHRISTMAS_LOGO } from "../lib/club-logo";
 import { fetchApi } from "../lib/http";
 import {
@@ -252,6 +253,7 @@ export default function Header({
 
   const handleSignOut = async () => {
     setDashboardOpen(false);
+    broadcastSignOut();
     const storage = getProfileLinkStorage(window);
     if (currentUserId && storage) clearProfileLinkCache(storage, currentUserId);
     try {

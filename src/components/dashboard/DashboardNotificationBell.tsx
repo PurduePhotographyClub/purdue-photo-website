@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
 import { Bell, ChevronRight, Circle } from "lucide-react";
 import { fetchJson, PUBLIC_API_SWR_OPTIONS } from "@/lib/http";
+import { getSafeHref } from "@/lib/safe-url";
 import {
   patchNotificationReadState,
   RECENT_NOTIFICATIONS_URL,
@@ -159,7 +160,7 @@ export default function DashboardNotificationBell({
                 {notifications.map((notification) => (
                   <li key={notification.id}>
                     <a
-                      href={notification.href}
+                      href={getSafeHref(notification.href) ?? "/dashboard/notifications"}
                       onClick={() => {
                         void markRecentNotificationRead(notification);
                       }}

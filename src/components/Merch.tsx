@@ -11,6 +11,7 @@ import {
   type MerchProductStatus,
 } from "../lib/merch-content";
 import { fetchPublicJson, PUBLIC_API_SWR_OPTIONS } from "@/lib/http";
+import { getSafeHref } from "@/lib/safe-url";
 
 type Filter = "all" | string;
 
@@ -72,8 +73,9 @@ function ProductVisual({ product }: { product: MerchProductContent }) {
 }
 
 function ProductCard({ product }: { product: MerchProductContent }) {
-  const external = isExternalHref(product.buyUrl);
-  const canBuy = product.buyUrl && product.status !== "sold_out";
+  const safeBuyUrl = getSafeHref(product.buyUrl);
+  const external = safeBuyUrl ? isExternalHref(safeBuyUrl) : false;
+  const canBuy = Boolean(safeBuyUrl) && product.status !== "sold_out";
   const CategoryIcon = getCategoryIcon(product.category, product.categoryName);
   const priceParts = getMerchPriceParts(product.price);
 
@@ -120,9 +122,9 @@ function ProductCard({ product }: { product: MerchProductContent }) {
           )}
         </div>
 
-        {canBuy ? (
+        {canBuy && safeBuyUrl ? (
           <a
-            href={product.buyUrl}
+            href={safeBuyUrl}
             target={external ? "_blank" : undefined}
             rel={external ? "noreferrer" : undefined}
             className="flex min-h-11 w-full items-center justify-center gap-2 border border-neutral-200 bg-white px-4 py-3 text-[10px] uppercase tracking-[0.22em] text-black transition-colors hover:bg-neutral-200 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-neutral-400"
