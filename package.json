@@ -23,7 +23,7 @@
     }
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.11",
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/react": "^7.1.10",
     "@better-auth/passkey": "^1.7.30",
     "@emotion/react": "11.14.0",
