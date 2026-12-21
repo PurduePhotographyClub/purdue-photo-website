@@ -6,6 +6,7 @@ declare namespace Cloudflare {
   interface Env {
     API_WORKER: Fetcher;
     INTERNAL_TOKEN?: string;
+    WEBSITE_PROXY_INTERNAL_TOKEN?: string;
     TURNSTILE_SITE_KEY?: string;
   }
 }

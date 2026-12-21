@@ -4,6 +4,7 @@ import useSWR from "swr";
 import { Bell, ChevronRight, Circle, ExternalLink, Loader2, Megaphone, X } from "lucide-react";
 import MarkdownMessage from "./MarkdownMessage";
 import { fetchJson, PUBLIC_API_SWR_OPTIONS } from "@/lib/http";
+import { getSafeHref } from "@/lib/safe-url";
 import {
   patchNotificationReadState,
 } from "@/lib/notification-cache";
@@ -414,15 +415,19 @@ function NotificationDialog({ notification, onClose }: NotificationDialogProps) 
           {notification.body}
         </p>
 
-        {notification.href && (
-          <a
-            href={notification.href}
-            className="inline-flex items-center gap-2 border border-neutral-800 px-3 py-2 text-[9px] uppercase tracking-[0.2em] text-neutral-400 transition-colors hover:border-neutral-600 hover:text-white"
-          >
-            Open related page
-            <ExternalLink size={13} aria-hidden="true" />
-          </a>
-        )}
+        {(() => {
+          const safeHref = getSafeHref(notification.href);
+          if (!safeHref) return null;
+          return (
+            <a
+              href={safeHref}
+              className="inline-flex items-center gap-2 border border-neutral-800 px-3 py-2 text-[9px] uppercase tracking-[0.2em] text-neutral-400 transition-colors hover:border-neutral-600 hover:text-white"
+            >
+              Open related page
+              <ExternalLink size={13} aria-hidden="true" />
+            </a>
+          );
+        })()}
       </div>
     </ModalShell>
   );

@@ -1,10 +1,12 @@
 import PaginatedList from "@/components/dashboard/PaginatedList";
-import { useReducer, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useReducer, type KeyboardEvent } from "react";
 import useSWR from "swr";
 import { authClient } from "@/lib/auth-client";
+import { broadcastSignOut, subscribeToSignOut } from "@/lib/auth-sync";
 import QRCode from "react-qr-code";
 import { fetchApi, fetchJson, readErrorMessage } from "@/lib/http";
 import { createKeyedStateSetter, keyedStateReducer } from "@/lib/reducer-state";
+import { getSafeDiscordRedirectUrl } from "@/lib/safe-url";
 import { readTotpEnrollment } from "@/lib/two-factor-enrollment";
 import ProfileSettingsPanel from "@/components/dashboard/profile/ProfileSettingsPanel";
 
@@ -130,7 +132,13 @@ async function startDiscordLink(
 
     const data = await res.json().catch(() => null) as { redirect?: boolean; url?: string } | null;
     if (data?.url) {
-      window.location.href = data.url;
+      const safeUrl = getSafeDiscordRedirectUrl(data.url, window.location.origin);
+      if (!safeUrl) {
+        setDiscordLinkError("Discord returned an unexpected redirect destination.");
+        setDiscordLinkLoading(false);
+        return;
+      }
+      window.location.href = safeUrl;
       return;
     }
 
@@ -654,6 +662,32 @@ export default function SettingsPanel({ initialUser }: SettingsPanelProps) {
   const setDiscordUnlinkLoading = createKeyedStateSetter(dispatchState, "discordUnlinkLoading");
   const setDiscordLinkError = createKeyedStateSetter(dispatchState, "discordLinkError");
   const setTab = createKeyedStateSetter(dispatchState, "tab");
+  const clearSensitiveTwoFactorState = useCallback(() => {
+    dispatchState({
+      type: "patch",
+      value: {
+        backupCodes: [],
+        password: "",
+        step: "idle",
+        totpUri: "",
+        verifyCode: "",
+      },
+    });
+  }, [dispatchState]);
+
+  useEffect(() => {
+    clearSensitiveTwoFactorState();
+  }, [user.id, clearSensitiveTwoFactorState]);
+
+  useEffect(() => {
+    const unsubscribe = subscribeToSignOut(clearSensitiveTwoFactorState);
+    const handlePageHide = () => clearSensitiveTwoFactorState();
+    window.addEventListener("pagehide", handlePageHide);
+    return () => {
+      unsubscribe();
+      window.removeEventListener("pagehide", handlePageHide);
+    };
+  }, [clearSensitiveTwoFactorState]);
   const shouldLoadDiscordProfile = Boolean(user.discordId && !user.discordUsername);
   const { data: discordProfile = null } = useSWR<DiscordProfileState | null>(
     shouldLoadDiscordProfile ? "/api/account/discord-profile" : null,
@@ -818,7 +852,9 @@ export default function SettingsPanel({ initialUser }: SettingsPanelProps) {
         return;
       }
 
-      // After unlinking a login method, end the current session so the user signs back in cleanly.
+      // After unlinking a login method, clear sensitive UI state and end the current session.
+      clearSensitiveTwoFactorState();
+      broadcastSignOut();
       await authClient.signOut({
         fetchOptions: {
           onSuccess: () => {
@@ -834,9 +870,7 @@ export default function SettingsPanel({ initialUser }: SettingsPanelProps) {
   };
 
   const finishTwoFactorSetup = () => {
-    setStep("idle");
-    setPassword("");
-    setVerifyCode("");
+    clearSensitiveTwoFactorState();
     window.location.reload();
   };
 
@@ -848,7 +882,13 @@ export default function SettingsPanel({ initialUser }: SettingsPanelProps) {
 
   return (
     <div>
-      <SettingsTabs activeTab={tab} onTabChange={setTab} />
+      <SettingsTabs
+        activeTab={tab}
+        onTabChange={(nextTab) => {
+          clearSensitiveTwoFactorState();
+          setTab(nextTab);
+        }}
+      />
 
       <div
         id="settings-active-panel"
