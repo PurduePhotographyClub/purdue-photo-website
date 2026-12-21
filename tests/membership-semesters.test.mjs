@@ -58,12 +58,12 @@ test("receipt rows keep assigned term and the recovery flag", () => {
   assert.equal(receipts[0].canAssignTerm, true);
 });
 
-test("member history mounts the self-service and staff endpoints separately", async () => {
+test("member history stays on the staff page and is removed from dashboard home", async () => {
   const [dashboard, staffHistory] = await Promise.all([
     readFile(new URL("../src/pages/dashboard/index.astro", import.meta.url), "utf8"),
     readFile(new URL("../src/pages/dashboard/admin/members/[id]/history.astro", import.meta.url), "utf8"),
   ]);
-  assert.match(dashboard, /\/api\/membership\/history/);
+  assert.doesNotMatch(dashboard, /MembershipHistory|\/api\/membership\/history/);
   assert.match(staffHistory, /\/api\/admin\/members\/.*\/history/);
 });
 

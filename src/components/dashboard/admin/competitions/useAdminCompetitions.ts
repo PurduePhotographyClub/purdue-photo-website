@@ -318,10 +318,17 @@ export function useAdminCompetitions() {
     }
   };
 
-  const advanceStatus = async (id: string, nextStatus: CompetitionStatus) => {
+  const advanceStatus = async (competition: Competition, nextStatus: CompetitionStatus) => {
+    const message = {
+      draft: "",
+      open: `Open ${competition.title}? The competition will accept entries on Discord.`,
+      judging: `Start voting for ${competition.title}? This will close entries and open voting on Discord.`,
+      closed: `End ${competition.title}? This will close voting and make saved results public.`,
+    }[nextStatus];
+    if (!message || !window.confirm(message)) return;
     setGeneralError("");
     try {
-      const res = await fetchApi(`/api/competitions/${id}`, {
+      const res = await fetchApi(`/api/competitions/${competition.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: nextStatus }),
@@ -402,7 +409,7 @@ export function useAdminCompetitions() {
 
   const uploadResult = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!uploadingFor) return;
+    if (uploading || !uploadingFor || !activeResultCompetition) return;
 
     const file = resultFileRef.current?.files?.[0];
     if (!editingResultId && !file) {
@@ -418,6 +425,11 @@ export function useAdminCompetitions() {
       return;
     }
 
+    const resultAction = editingResultId ? "Update" : "Save";
+    const visibility = activeResultCompetition.status === "closed"
+      ? "This result will appear on the public competition page."
+      : "This result will become public when the competition ends.";
+    if (!window.confirm(`${resultAction} this result for ${activeResultCompetition.title}? ${visibility}`)) return;
     setUploading(true);
     setResultError("");
     let preparedImages: PreparedResultUploadImages | null = null;
@@ -484,7 +496,8 @@ export function useAdminCompetitions() {
     }
   };
 
-  const archiveDiscordForum = async (competitionId: string) => {
+  const archiveDiscordForum = async ({ id: competitionId, title: competitionTitle }: Competition) => {
+    if (archivingCompetitionId || !window.confirm(`Archive the Discord forum for ${competitionTitle}? This moves it to the competition archive.`)) return;
     setArchivingCompetitionId(competitionId);
     setGeneralError("");
     try {

@@ -309,6 +309,7 @@ export default function NotificationCenter() {
 
   const clearNotifications = useCallback(async (ids: string[], all = false) => {
     if ((!all && ids.length === 0) || mutationInFlightRef.current) return;
+    if (all && !window.confirm("Clear all notifications? This removes them from your notification history.")) return;
 
     mutationInFlightRef.current = true;
     latestLoadIdRef.current += 1;

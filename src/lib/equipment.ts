@@ -14,6 +14,12 @@ export const EQUIPMENT_CATEGORY_FILTERS = [
   ...EQUIPMENT_CATEGORIES,
 ];
 
+export const LOAN_ACTION_CONFIRMATIONS = {
+  reject: "Decline this equipment loan?",
+  return: "Submit this equipment return for review?",
+  confirm_return: "Confirm the equipment has been returned? This closes the loan.",
+};
+
 const CATEGORY_LABELS: Record<string, string> = {
   camera: "Cameras",
   cameras: "Cameras",

@@ -138,6 +138,7 @@ function ProfileSettingsEditor({
 
   const removeAvatar = async () => {
     if (!canEdit || avatarBusy) return;
+    if (!window.confirm("Remove your profile picture?")) return;
     setError("");
     onSuccessChange("");
     setAvatarBusy(true);

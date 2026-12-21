@@ -82,6 +82,10 @@ export default function AdminReceiptSettings({
     const rolesChanged =
       memberRoleId !== settings.memberRoleId ||
       facilitiesRoleId !== settings.facilitiesRoleId;
+    const confirmation = rolesChanged
+      ? "Save these receipt settings and sync the new membership roles to Discord?"
+      : "Update which sender can trigger receipt fulfillment?";
+    if (!window.confirm(confirmation)) return;
     await onSave(
       rolesChanged
         ? {

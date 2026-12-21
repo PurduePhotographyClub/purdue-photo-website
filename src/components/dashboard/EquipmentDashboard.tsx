@@ -18,7 +18,7 @@ import {
   fetchJson,
   readErrorMessage
 } from "@/lib/http";
-import { EQUIPMENT_CATEGORIES, EQUIPMENT_CATEGORY_FILTERS, getEquipmentCategoryLabel, normalizeEquipmentCategory } from "@/lib/equipment";
+import { EQUIPMENT_CATEGORIES, EQUIPMENT_CATEGORY_FILTERS, getEquipmentCategoryLabel, LOAN_ACTION_CONFIRMATIONS, normalizeEquipmentCategory } from "@/lib/equipment";
 import { canRequestEquipmentItem, getEquipmentRequestAccess } from "@/lib/equipment-membership-access";
 import { getEquipmentPage } from "@/lib/equipment-pagination";
 import { clubDateTimeInputToUtcIso, toClubDateTimeLocalValue } from "@/lib/club-time";
@@ -1051,7 +1051,8 @@ function useEquipmentDashboardViewModel({ userRole, userTier, userId }: Props) {
     setBorrowDueDate("");
   };
 
-  const handleLoanAction = async (loanId: string, action: "approve" | "reject" | "return" | "confirm_return") => {
+  const handleLoanAction = async (loanId: string, action: "approve" | keyof typeof LOAN_ACTION_CONFIRMATIONS) => {
+    if (action !== "approve" && !window.confirm(LOAN_ACTION_CONFIRMATIONS[action])) return;
     clearMessages();
     try {
       const body: Record<string, unknown> = { action };

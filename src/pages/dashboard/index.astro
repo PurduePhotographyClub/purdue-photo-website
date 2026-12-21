@@ -1,7 +1,6 @@
 ---
 import DashboardLayout from '../../layouts/DashboardLayout.astro';
 import DarkroomOverview from '../../components/dashboard/DarkroomOverview';
-import MembershipHistory from '../../components/dashboard/MembershipHistory';
 import { CLUB_TIME_ZONE } from '@/lib/club-time';
 import DashboardHomePanels from '../../components/dashboard/DashboardHomePanels';
 import {
@@ -125,6 +124,5 @@ const statusCards = [
     </section>
 
     <DashboardHomePanels client:load />
-    <MembershipHistory client:visible endpoint="/api/membership/history" />
   </div>
 </DashboardLayout>

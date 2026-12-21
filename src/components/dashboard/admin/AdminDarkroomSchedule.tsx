@@ -351,25 +351,31 @@ export default function AdminDarkroomSchedule() {
     setState({ busyAction: null });
   };
 
-  const handleCancel = (slotId: string) => runDarkroomSlotAction(slotId, {
-    busyAction: "cancel",
-    errorMessage: "Failed to cancel timeslot.",
-    requestInit: { method: "DELETE" },
-    successMessage: "Timeslot cancelled.",
-    syncWarningFromResponse: true,
-  }, setState, mutate);
+  const handleCancel = (slotId: string) => {
+    if (!window.confirm("Cancel this darkroom timeslot for everyone who signed up?")) return;
+    return runDarkroomSlotAction(slotId, {
+      busyAction: "cancel",
+      errorMessage: "Failed to cancel timeslot.",
+      requestInit: { method: "DELETE" },
+      successMessage: "Timeslot cancelled.",
+      syncWarningFromResponse: true,
+    }, setState, mutate);
+  };
 
-  const handleEndSession = (slotId: string) => runDarkroomSlotAction(slotId, {
-    busyAction: "end",
-    errorMessage: "Failed to end session.",
-    requestInit: {
-      body: JSON.stringify({ action: "end" }),
-      headers: { "Content-Type": "application/json" },
-      method: "PATCH",
-    },
-    successMessage: "Session ended.",
-    syncWarningFromResponse: true,
-  }, setState, mutate);
+  const handleEndSession = (slotId: string) => {
+    if (!window.confirm("End this darkroom session now?")) return;
+    return runDarkroomSlotAction(slotId, {
+      busyAction: "end",
+      errorMessage: "Failed to end session.",
+      requestInit: {
+        body: JSON.stringify({ action: "end" }),
+        headers: { "Content-Type": "application/json" },
+        method: "PATCH",
+      },
+      successMessage: "Session ended.",
+      syncWarningFromResponse: true,
+    }, setState, mutate);
+  };
 
   const handleRetrySync = (slotId: string) => runDarkroomSlotAction(slotId, {
     busyAction: "sync",
@@ -378,7 +384,10 @@ export default function AdminDarkroomSchedule() {
     successMessage: "Discord sync completed.",
   }, setState, mutate);
 
-  const handlePostWeeklyJoinMessage = () => postWeeklyJoinMessage(postWeekStartIso, setState, mutate);
+  const handlePostWeeklyJoinMessage = () => {
+    if (!window.confirm("Post this week’s darkroom sign-up message on Discord?")) return;
+    return postWeeklyJoinMessage(postWeekStartIso, setState, mutate);
+  };
 
   const openEditDialog = (slot: AdminDarkroomScheduleSlot) => startEditingSlot(slot, setState);
   const closeEditDialog = () => setState({ busyAction: null, editState: null });

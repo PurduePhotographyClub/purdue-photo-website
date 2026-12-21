@@ -348,6 +348,7 @@ export default function StudioManager({
   };
 
   const handleCancelRequest = async (requestId: string) => {
+    if (!window.confirm("Cancel this studio request? Any reserved time will be released.")) return;
     setState({
       busyAction: `cancel:${requestId}`,
       error: "",

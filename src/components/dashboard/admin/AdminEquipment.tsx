@@ -8,7 +8,7 @@ import {
 import { fetchApi, readErrorMessage, readJson } from "@/lib/http";
 import BestBuyEquipmentLookup, { type EquipmentAutofill } from "@/components/dashboard/BestBuyEquipmentLookup";
 import EquipmentScanner from "@/components/dashboard/admin/EquipmentScanner";
-import { EQUIPMENT_CATEGORIES, getEquipmentCategoryLabel, normalizeEquipmentCategory } from "@/lib/equipment";
+import { EQUIPMENT_CATEGORIES, getEquipmentCategoryLabel, LOAN_ACTION_CONFIRMATIONS, normalizeEquipmentCategory } from "@/lib/equipment";
 
 // ========================
 // Types
@@ -664,7 +664,8 @@ function useAdminEquipmentViewModel() {
     setSaving(false);
   };
 
-  const handleLoanAction = async (loanId: string, action: "approve" | "reject" | "return" | "confirm_return") => {
+  const handleLoanAction = async (loanId: string, action: "approve" | keyof typeof LOAN_ACTION_CONFIRMATIONS) => {
+    if (action !== "approve" && !window.confirm(LOAN_ACTION_CONFIRMATIONS[action])) return;
     clearMessages();
     try {
       const body: Record<string, unknown> = { action };

@@ -83,8 +83,7 @@ function MembershipSettingsEditor({ initialNotice, initialTiers }: { initialNoti
 
   const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    setSaveState("loading");
-    setNotice("");
+    if (saveState === "loading") return;
 
     const invalidTier = tiers.find((tier) => getMembershipBuyUrlError(tier.buyUrl));
     if (invalidTier) {
@@ -93,6 +92,9 @@ function MembershipSettingsEditor({ initialNotice, initialTiers }: { initialNoti
       return;
     }
 
+    if (!window.confirm("Publish these membership settings to the website?")) return;
+    setSaveState("loading");
+    setNotice("");
     try {
       const res = await fetchApi("/api/admin/membership", {
         method: "PATCH",
