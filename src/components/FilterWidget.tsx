@@ -151,13 +151,13 @@ export default function FilterWidget() {
 
     if (currentFilter.name === "none") {
       wrapper.style.filter = "";
-      if (grainEl) grainEl.style.opacity = "0.03";
+      if (grainEl) grainEl.style.opacity = "0.025";
     } else {
       wrapper.style.filter = currentFilter.css;
       if (currentFilter.name === "grain") {
         if (grainEl) grainEl.style.opacity = "0.18";
       } else {
-        if (grainEl) grainEl.style.opacity = "0.03";
+        if (grainEl) grainEl.style.opacity = "0.025";
       }
     }
 
@@ -179,7 +179,7 @@ export default function FilterWidget() {
 
     return () => {
       wrapper.style.filter = "";
-      if (grainEl) grainEl.style.opacity = "0.03";
+      if (grainEl) grainEl.style.opacity = "0.025";
       if (overlayEl) overlayEl.style.opacity = "0";
     };
   }, [currentFilter]);

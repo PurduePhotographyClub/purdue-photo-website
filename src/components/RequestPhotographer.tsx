@@ -132,7 +132,6 @@ function RequestIntro({ theme }: { theme: RequestTheme }) {
 
   return (
     <div className="text-center mb-12">
-      <p className={`text-xs tracking-[0.4em] uppercase ${mutedText} mb-4`}>PPC Photographer Request</p>
       <h1 className={`text-4xl md:text-5xl tracking-wider ${heading}`} style={{ fontFamily: "'Playfair Display', serif" }}>Request a Photographer</h1>
       <p className={`text-sm ${subText} tracking-wider mt-6 max-w-lg mx-auto leading-relaxed`}>
         Tell us what you need covered. We'll pass the request to club photographers; you confirm pay, timing, and deliverables with anyone who replies.

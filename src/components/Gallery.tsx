@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 
 import useSWR from "swr";
 import { ExternalLink, X } from "lucide-react";
 import { ImageWithFallback } from "./ImageWithFallback";
+import DashboardPagination from "@/components/dashboard/DashboardPagination";
+import { DASHBOARD_PAGE_SIZE } from "@/lib/dashboard-pagination";
 import {
   buildGalleryExploreUrl,
   createGalleryExploreViewToken,
@@ -55,7 +57,7 @@ interface GalleryPageResponse {
 }
 
 const galleryCategories = ["All", ...GALLERY_TAGS];
-const GALLERY_DISCOVERY_PAGE_SIZE = 15;
+const GALLERY_DISCOVERY_PAGE_SIZE = DASHBOARD_PAGE_SIZE;
 const GALLERY_SWR_OPTIONS = {
   ...PUBLIC_API_SWR_OPTIONS,
   keepPreviousData: false,
@@ -81,15 +83,26 @@ function changeGalleryPage(
   setPage(nextPage);
 }
 
-function getVisiblePageNumbers(page: number, totalPages: number) {
-  return Array.from(new Set([1, page - 1, page, page + 1, totalPages]))
-    .filter((pageNumber) => pageNumber >= 1 && pageNumber <= totalPages)
-    .sort((first, second) => first - second);
-}
-
 async function fetchGalleryPage(url: string): Promise<GalleryPageResponse> {
   const data = await fetchPublicJson<unknown>(url);
   return normalizeGalleryPageForUrl<Record<string, unknown>>(data, url, GALLERY_DISCOVERY_PAGE_SIZE);
+}
+
+export function GalleryPagination({ meta, onPageChange }: {
+  meta: GalleryPageResponse["meta"];
+  onPageChange: (page: number) => void;
+}) {
+  return (
+    <DashboardPagination
+      ariaLabel="Gallery pagination"
+      page={meta.page}
+      pageSize={meta.perPage}
+      totalItems={meta.total}
+      totalPages={meta.totalPages}
+      itemSummary={`${meta.total} ${meta.total === 1 ? "photo" : "photos"}`}
+      onPageChange={onPageChange}
+    />
+  );
 }
 
 interface GalleryPhotoCollectionProps {
@@ -231,7 +244,6 @@ export default function Gallery() {
   const lightboxDialogRef = useRef<HTMLDialogElement | null>(null);
   const previousGalleryPageRef = useRef(1);
   const meta = galleryPage?.meta;
-  const visiblePageNumbers = meta ? getVisiblePageNumbers(meta.page, meta.totalPages) : [];
   const recentImageCount = meta?.page === 1
     ? Math.min(meta.explore?.recentCount ?? 0, visibleImages.length)
     : 0;
@@ -343,9 +355,8 @@ export default function Gallery() {
     <div className="min-h-screen px-6 py-24">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-16">
-          <p className={`text-xs tracking-[0.4em] uppercase ${mutedText} mb-4`}>Member mini-portfolio</p>
           <h1 className={`text-4xl md:text-5xl tracking-wider ${heading}`} style={{ fontFamily: "'Playfair Display', serif" }}>Gallery</h1>
-          <p className={`text-sm ${mutedText} tracking-wider mt-4`}>Film & Digital, all mediums welcome</p>
+          <p className={`text-sm ${mutedText} tracking-wider mt-4`}>Shot by PPC members</p>
         </div>
 
         <div className="flex flex-wrap justify-center gap-3 mb-16">
@@ -363,11 +374,6 @@ export default function Gallery() {
         </div>
 
         <div ref={galleryResultsRef} tabIndex={-1} className="scroll-mt-24 outline-none">
-        {meta && (
-          <p role="status" aria-live="polite" className="mb-4 text-center text-[10px] uppercase tracking-[0.2em] text-neutral-600">
-            Page {meta.page} of {meta.totalPages}
-          </p>
-        )}
         {status === "loading" ? (
           <div className="columns-1 gap-2 sm:columns-2 lg:columns-3">
             {Array.from({ length: 9 }).map((_, i) => (
@@ -436,44 +442,10 @@ export default function Gallery() {
           </div>
         )}
 
-        {status === "loaded" && meta && meta.totalPages > 1 && (
-          <nav aria-label="Gallery pagination" className="mt-14 flex flex-wrap items-center justify-center gap-2">
-            <button
-              type="button"
-              disabled={!meta.hasPreviousPage}
-              onClick={() => handlePageChange(meta.page - 1)}
-              className="min-h-11 border border-neutral-800 px-4 text-[10px] uppercase tracking-[0.2em] text-neutral-400 transition-colors hover:border-neutral-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
-            >
-              Previous
-            </button>
-            {visiblePageNumbers.map((pageNumber, index) => {
-              const previousPageNumber = visiblePageNumbers[index - 1];
-              return (
-                <span key={pageNumber} className="contents">
-                  {previousPageNumber && pageNumber - previousPageNumber > 1 && (
-                    <span aria-hidden="true" className="px-1 text-neutral-700">…</span>
-                  )}
-                  <button
-                    type="button"
-                    aria-label={`Go to gallery page ${pageNumber}`}
-                    aria-current={pageNumber === meta.page ? "page" : undefined}
-                    onClick={() => handlePageChange(pageNumber)}
-                    className={`min-h-11 min-w-11 border px-3 text-xs transition-colors ${pageNumber === meta.page ? btnActive : btnInactive}`}
-                  >
-                    {pageNumber}
-                  </button>
-                </span>
-              );
-            })}
-            <button
-              type="button"
-              disabled={!meta.hasNextPage}
-              onClick={() => handlePageChange(meta.page + 1)}
-              className="min-h-11 border border-neutral-800 px-4 text-[10px] uppercase tracking-[0.2em] text-neutral-400 transition-colors hover:border-neutral-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
-            >
-              Next
-            </button>
-          </nav>
+        {status === "loaded" && meta && (
+          <div className="relative z-[51] mt-14 bg-neutral-950">
+            <GalleryPagination meta={meta} onPageChange={handlePageChange} />
+          </div>
         )}
         </div>
       </div>

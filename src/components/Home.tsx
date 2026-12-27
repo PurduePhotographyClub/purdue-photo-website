@@ -143,24 +143,21 @@ const merchHighlights = [
 const visitorPaths = [
   {
     title: "Join PPC",
-    desc: "Membership covers club programming, Discord, competitions, and the steps for darkroom or studio access.",
+    desc: "Interested in photography? Come hang out with us. All skill levels are welcome.",
     href: "/membership",
-    label: "Start Membership",
-    icon: Users,
+    label: "JOIN THE CLUB",
   },
   {
-    title: "Browse Work",
-    desc: "See member photography across film, digital, competitions, and recent gallery uploads.",
+    title: "Gallery",
+    desc: "A collection of photos taken by our members.",
     href: "/gallery",
     label: "Open Gallery",
-    icon: Image,
   },
   {
     title: "Request Photos",
-    desc: "Need coverage for an event, portrait, or organization program? Send the details.",
+    desc: "Looking for someone to take your graduation photos or cover an event? Let us know.",
     href: "/request",
-    label: "Request a Photographer",
-    icon: Film,
+    label: "SUBMIT A REQUEST",
   },
 ];
 
@@ -196,60 +193,70 @@ function HomeHero({
   const { heading } = theme;
 
   return (
-    <section className="relative flex min-h-[calc(100svh-7rem)] flex-col items-center justify-center overflow-hidden py-14 md:min-h-[calc(100svh-6rem)]">
-      <div className="absolute top-0 left-0 right-0 h-32 z-10 bg-gradient-to-b from-neutral-950 to-transparent" />
-      <div className="absolute inset-0">
-        <ImageWithFallback src={heroImg} alt="Vintage camera" className="size-full object-cover grayscale opacity-40" loading="eager" decoding="async" fetchPriority="high" />
-      </div>
-      <div className="absolute inset-0 bg-gradient-to-b from-neutral-950/60 via-transparent to-neutral-950" />
+    <section className="relative flex min-h-[calc(100svh-7rem)] flex-col md:min-h-[calc(100svh-6rem)]">
+      <div data-home-hero-image className="relative z-[31] flex flex-1 flex-col items-center justify-center overflow-hidden bg-neutral-950 py-14">
+        <div className="absolute top-0 left-0 right-0 h-32 z-10 bg-gradient-to-b from-neutral-950 to-transparent" />
+        <div className="absolute inset-0">
+          <ImageWithFallback src={heroImg} alt="Vintage camera" className="size-full object-cover grayscale opacity-40" loading="eager" decoding="async" fetchPriority="high" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-neutral-950/60 via-transparent to-neutral-950" />
 
-      <div className="relative z-10 text-center px-4 sm:px-6 md:px-8 w-full max-w-6xl -mt-8 md:-mt-14">
-        <h1
-          className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl tracking-[0.05em] sm:tracking-[0.08em] md:tracking-[0.1em] mb-4 ${heading}`}
-          style={{ fontFamily: "'Playfair Display', serif" }}
-        >
-          Purdue Photography Club
-        </h1>
-        <p className="text-neutral-300 text-sm md:text-base tracking-[0.4em] uppercase mb-2">
-          Est. 1934 · West Lafayette, Indiana
-        </p>
-        <a
-          href="/membership"
-          className="inline-block mt-5 px-10 py-4 border border-neutral-400 text-neutral-200 text-sm tracking-[0.3em] uppercase hover:bg-white hover:text-black transition-all duration-300"
-        >
-          Join the Club
-        </a>
-        <div className="w-16 h-px bg-neutral-400 mx-auto my-8" />
-        <p className="text-neutral-300 max-w-xl mx-auto text-base tracking-wider select-text">
-          A meeting ground for hundreds of photographers since 1934, we proudly welcome all students ranging in skill from novice to advanced.
-        </p>
+        <div className="relative z-10 text-center px-4 sm:px-6 md:px-8 w-full max-w-6xl -mt-8 md:-mt-14">
+          <h1
+            className={`text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl tracking-[0.05em] sm:tracking-[0.08em] md:tracking-[0.1em] mb-4 ${heading}`}
+            style={{ fontFamily: "'Playfair Display', serif" }}
+          >
+            Purdue Photography Club
+          </h1>
+          <p className="text-neutral-300 text-sm md:text-base tracking-[0.4em] uppercase mb-2">
+            Est. 1934 · West Lafayette, Indiana
+          </p>
+          <a
+            href="/membership"
+            className="inline-block mt-5 px-10 py-4 border border-neutral-400 text-neutral-200 text-sm tracking-[0.3em] uppercase hover:bg-white hover:text-black transition-all duration-300"
+          >
+            Join the Club
+          </a>
+          <div className="w-16 h-px bg-neutral-400 mx-auto my-8" />
+          <p className="text-neutral-300 max-w-xl mx-auto text-base tracking-wider select-text">
+            A meeting ground for hundreds of photographers since 1934, we proudly welcome all students ranging in skill from novice to advanced.
+          </p>
+        </div>
       </div>
-
-      <div
-        className="absolute bottom-0 left-0 right-0 h-8 bg-neutral-950"
-        style={{
-          backgroundImage: `repeating-linear-gradient(to right, transparent, transparent 4px, #262626 4px, #262626 5px, transparent 5px, transparent 28px)`,
-          backgroundSize: "32px 100%",
-        }}
-      />
+      <HeroFilmStrip />
     </section>
   );
 }
 
+function HeroFilmStrip() {
+  return (
+    <div data-hero-film-strip aria-hidden="true" className="relative h-8 shrink-0 overflow-hidden border-y border-neutral-800 bg-neutral-950">
+      <div
+        className="absolute inset-x-0 top-1/2 h-[12px] -translate-y-1/2"
+        style={{
+          backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' viewBox='0 0 40 12'%3E%3Crect x='10' y='1' width='18' height='10' rx='2' fill='%23171717' stroke='%23404040'/%3E%3C/svg%3E\")",
+          backgroundSize: "40px 12px",
+          backgroundRepeat: "repeat-x",
+        }}
+      />
+    </div>
+  );
+}
+
 function VisitorPathsSection({ theme }: { theme: HomeTheme }) {
-  const { border, cardBg, heading, mutedText, subText } = theme;
+  const { border, heading, subText } = theme;
 
   return (
-    <section className={`px-6 py-16 md:py-20 border-b ${border}`}>
+    <section aria-labelledby="get-involved-heading" className={`px-6 py-16 md:py-20 border-b ${border}`}>
       <div className="max-w-6xl mx-auto">
         <div className="mb-10 grid gap-4 md:grid-cols-[0.9fr_1.1fr] md:items-end">
           <div>
-            <h2 className={`text-3xl md:text-4xl tracking-wider ${heading}`} style={{ fontFamily: "'Playfair Display', serif" }}>
-              Find Your First Frame
+            <h2 id="get-involved-heading" className={`text-3xl md:text-4xl tracking-wider ${heading}`} style={{ fontFamily: "'Playfair Display', serif" }}>
+              Get Involved
             </h2>
           </div>
           <p className={`max-w-2xl text-sm ${subText} tracking-wider leading-relaxed select-text md:justify-self-end`}>
-            New here? Start with what you need. The archive, calendar, and club resources are all still close by.
+            New to PPC? Here’s how to join, check out what our members have been working on, or request a photographer.
           </p>
         </div>
         <div className="grid grid-cols-1 gap-1 md:grid-cols-3">
@@ -257,17 +264,17 @@ function VisitorPathsSection({ theme }: { theme: HomeTheme }) {
             <a
               key={item.title}
               href={item.href}
-              className={`group min-h-56 border ${border} ${cardBg} p-6 transition-colors hover:border-neutral-600 focus:outline-none focus-visible:border-neutral-400`}
+              className={`group relative z-[31] flex min-w-0 flex-col border ${border} bg-neutral-950 p-6 transition-colors duration-200 hover:border-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-200 motion-reduce:transition-none md:min-h-56`}
             >
-              <item.icon size={22} className={`${mutedText} mb-8 transition-colors group-hover:text-neutral-200`} strokeWidth={1.4} />
               <h3 className={`mb-3 text-2xl tracking-wider ${heading}`} style={{ fontFamily: "'Playfair Display', serif" }}>
                 {item.title}
               </h3>
-              <p className={`mb-8 text-xs ${mutedText} tracking-wider leading-relaxed select-text`}>
+              <p className={`mb-8 text-xs ${subText} tracking-wider leading-relaxed select-text`}>
                 {item.desc}
               </p>
-              <span className={`inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] ${subText} transition-colors group-hover:text-white`}>
-                {item.label} <ArrowRight size={12} />
+              <span className={`mt-auto inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] ${subText} transition-colors group-hover:text-white group-focus-visible:text-white motion-reduce:transition-none`}>
+                {item.label}
+                <ArrowRight aria-hidden="true" size={12} className="shrink-0 transition-transform duration-200 group-hover:translate-x-1 group-focus-visible:translate-x-1 motion-reduce:transform-none motion-reduce:transition-none" />
               </span>
             </a>
           ))}
@@ -304,26 +311,17 @@ function MerchStoreSection({ theme }: { theme: HomeTheme }) {
         </div>
 
         <div className="xl:pl-6">
-          <p className={`text-xs tracking-[0.4em] uppercase ${mutedText} mb-4`}>New in the Club Store</p>
           <h2 className={`text-3xl md:text-5xl tracking-wider mb-6 ${heading}`} style={{ fontFamily: "'Playfair Display', serif" }}>
             Take a Piece of PPC With You
           </h2>
           <p className={`text-sm ${subText} tracking-wider leading-relaxed mb-8 max-w-xl select-text`}>
-            Current drops, prints, and film rolls live in one place now. Anyone can buy!
+            Check out our latest merch, prints, and film. You don't have to be a member to order!
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-10 max-w-xl">
-            {merchHighlights.map((item) => (
-              <div key={item.label} className="border border-neutral-800 bg-white/[0.02] p-4">
-                <item.icon size={18} className="mb-3 text-neutral-500" strokeWidth={1.3} />
-                <p className="text-[10px] uppercase tracking-[0.18em] text-neutral-400">{item.label}</p>
-              </div>
-            ))}
-          </div>
           <a
             href="/merch"
             className="inline-flex items-center gap-3 border border-neutral-300 px-7 py-3 text-xs uppercase tracking-[0.3em] text-neutral-100 transition-colors hover:bg-white hover:text-black"
           >
-            Browse Merch <ArrowRight size={14} />
+            BROWSE THE SHOP <ArrowRight size={14} />
           </a>
         </div>
       </div>
@@ -397,10 +395,10 @@ function FeaturedPhotosSection({ galleryPhotos, galleryStatus, theme }: Featured
 function ClubStatsSection({ clubStats, theme }: { clubStats?: ClubStats; theme: HomeTheme }) {
   const { border, faintText, heading, mutedText } = theme;
   const statItems = clubStats ? [
-    { icon: Film, title: "Darkroom", desc: "Film development, enlarging, and scanning in our fully-equipped PMU basement darkroom.", link: "/facilities", stat: `${clubStats.rollsDeveloped}`, statLabel: "rolls developed" },
-    { icon: Image, title: "Gallery", desc: "Member photography showcased in our community gallery, film and digital alike.", link: "/gallery", stat: `${clubStats.galleryPhotos}`, statLabel: "photos shared" },
-    { icon: Trophy, title: "Competitions", desc: "Themed competitions where members share their best shots through Discord.", link: "/competitions", stat: `${clubStats.completedCompetitions}`, statLabel: "competitions held" },
-    { icon: Users, title: "Community", desc: "Photographers across membership and Discord, from analog purists to digital innovators.", link: "/membership", stat: `${clubStats.activeMembers}`, statLabel: "community members" },
+    { icon: Film, title: "Darkroom", desc: "Develop, print, and scan your own film in our darkroom located in the basement of the PMU.", link: "/facilities", stat: `${clubStats.rollsDeveloped}`, statLabel: "rolls developed" },
+    { icon: Image, title: "Gallery", desc: "A collection of film and digital photography by our members.", link: "/gallery", stat: `${clubStats.galleryPhotos}`, statLabel: "photos shared" },
+    { icon: Trophy, title: "Competitions", desc: "We host themed photography competitions through our Discord.", link: "/competitions", stat: `${clubStats.completedCompetitions}`, statLabel: "competitions held" },
+    { icon: Users, title: "PPC Members", desc: "Meet other photographers, share your work, and talk about photography.", link: "/membership", stat: `${clubStats.activeMembers}`, statLabel: "community members" },
   ] : [];
 
   return (
@@ -446,9 +444,6 @@ function PastEventsSection({ events, eventsStatus, theme }: PastEventsSectionPro
   return (
     <section id="past-events" className={`py-24 px-6 border-t ${border}`}>
       <div className="max-w-7xl mx-auto">
-        <p className={`text-xs tracking-[0.4em] uppercase ${mutedText} mb-4 text-center`}>
-          What We've Been Up To
-        </p>
         <h2 className={`text-3xl md:text-4xl tracking-wider text-center mb-16 ${heading}`} style={{ fontFamily: "'Playfair Display', serif" }}>
           Past Events
         </h2>
@@ -463,7 +458,7 @@ function PastEventsSection({ events, eventsStatus, theme }: PastEventsSectionPro
             </div>
           ) : (
             events.map((event, eventIndex) => (
-              <a key={`${event.title}-${event.date}`} href="/events" className="group relative min-h-56 overflow-hidden border border-neutral-800 bg-white/[0.02] p-5 transition-colors hover:border-neutral-600">
+              <a key={`${event.title}-${event.date}`} href="/events" className="group relative z-[31] min-h-56 min-w-0 overflow-hidden border border-neutral-800 bg-neutral-950 p-5 [overflow-wrap:anywhere] transition-colors hover:border-neutral-600">
                 <div
                   className="pointer-events-none absolute inset-x-0 top-0 h-2 opacity-40"
                   style={{
@@ -499,59 +494,67 @@ interface CompetitionTeaserSectionProps {
 }
 
 function CompetitionTeaserSection({ compStatus, latestComp, theme }: CompetitionTeaserSectionProps) {
-  const { border, cardBg, faintText, heading, mutedText, subText } = theme;
+  const { border, cardBg, heading, mutedText, subText } = theme;
 
   if (compStatus === "loaded" && !latestComp) return null;
 
   const winnerOrientation = latestComp ? getImageOrientation(latestComp.width, latestComp.height) : "unknown";
   const winnerImageLayout = winnerOrientation === "portrait" ? "md:max-w-sm md:justify-self-center" : winnerOrientation === "unknown" ? "md:max-w-2xl md:justify-self-center" : "md:max-w-2xl";
+  const winnerCaptionLayout = winnerOrientation === "portrait"
+    ? { caption: "", actions: "" }
+    : { caption: "sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end", actions: "sm:items-end" };
 
   return (
     <section aria-label="Latest competition winner" aria-busy={compStatus === "loading"} className={`border-t px-6 py-24 ${border}`}>
       <div className="max-w-5xl mx-auto">
         {compStatus === "loading" ? (
-          <div className="grid grid-cols-1 items-stretch gap-1 md:grid-cols-2">
-            <div className="min-h-56 animate-pulse bg-neutral-800/50" />
-            <div className="min-h-56 animate-pulse border border-neutral-800 bg-neutral-800/30" />
+          <div className="mx-auto max-w-2xl">
+            <div className="aspect-[3/2] motion-safe:animate-pulse bg-neutral-800/50" />
+            <div className="mt-6 space-y-4 motion-safe:animate-pulse">
+              <div className="h-3 w-40 max-w-full bg-neutral-800/50" />
+              <div className="h-9 w-full bg-neutral-800/50" />
+              <div className="h-4 w-36 max-w-full bg-neutral-800/50" />
+            </div>
           </div>
         ) : compStatus === "error" ? (
           <div role="status" className={`border p-8 text-center md:p-12 ${border} ${cardBg}`}>
             <p className={`text-xs tracking-wider ${mutedText}`}>Competition results are unavailable right now.</p>
           </div>
         ) : !latestComp ? null : (
-          <div className="grid grid-cols-1 items-stretch gap-1 md:grid-cols-2">
+          <figure className={`mx-auto w-full ${winnerImageLayout}`}>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+              <p className={`text-[10px] uppercase tracking-[0.25em] ${subText}`}>Latest Competition / Winner Spotlight</p>
+              <CompetitionPlacementBadge place={1} className="text-[10px] uppercase tracking-[0.2em]" />
+            </div>
             <div className={`relative z-[31] w-full overflow-hidden bg-neutral-950 ${winnerImageLayout}`}>
-              <ImageWithFallback
-                src={latestComp.img}
-                alt={`${latestComp.winnerTitle} by ${latestComp.winner}`}
-                width={getValidImageDimension(latestComp.width)}
-                height={getValidImageDimension(latestComp.height)}
-                sizes={getHomeCompetitionWinnerSizes(winnerOrientation)}
-                className="block h-auto w-full object-contain"
-                loading="lazy"
-                decoding="async"
-              />
-              <div className="absolute left-4 top-4">
-                <CompetitionPlacementBadge place={1} className="border border-neutral-700 bg-black/70 px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] backdrop-blur-sm" />
+                <ImageWithFallback
+                  src={latestComp.img}
+                  alt={`${latestComp.winnerTitle} by ${latestComp.winner}`}
+                  width={getValidImageDimension(latestComp.width)}
+                  height={getValidImageDimension(latestComp.height)}
+                  sizes={getHomeCompetitionWinnerSizes(winnerOrientation)}
+                  className="block h-auto w-full object-contain"
+                  loading="lazy"
+                  decoding="async"
+                />
+            </div>
+            <figcaption className={`mt-6 grid gap-6 ${winnerCaptionLayout.caption}`}>
+              <div className="min-w-0">
+                <p className={`mb-3 text-[10px] uppercase tracking-[0.2em] ${subText}`}>{latestComp.label}</p>
+                <h3 className={`mb-3 text-balance text-2xl tracking-wider sm:text-3xl ${heading}`} style={{ fontFamily: "'Playfair Display', serif" }}>
+                  {latestComp.winnerTitle}
+                </h3>
+                <p className="text-xs tracking-wider text-neutral-300 select-text">
+                  By {latestComp.winner}
+                </p>
               </div>
-            </div>
-            <div className={`flex flex-col justify-center border p-8 md:p-12 ${border} ${cardBg}`}>
-              <p className={`mb-3 text-[10px] uppercase tracking-[0.3em] ${faintText}`}>Latest Competition / Winner Spotlight</p>
-              <p className={`mb-5 text-xs uppercase tracking-[0.2em] ${mutedText}`}>{latestComp.label}</p>
-              <h3 className={`mb-3 text-2xl tracking-wider ${heading}`} style={{ fontFamily: "'Playfair Display', serif" }}>
-                {latestComp.winnerTitle}
-              </h3>
-              <p className={`mb-2 mt-1 text-sm tracking-wider ${subText} select-text`}>
-                By {latestComp.winner}
-              </p>
-              <p className={`mb-8 text-xs tracking-wider ${mutedText} select-text`}>
-                Theme: “{latestComp.theme}”
-              </p>
-              <a href="/competitions" className={`inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] ${subText} transition-colors hover:text-white`}>
-                View Competition Results <ArrowRight size={14} />
-              </a>
-            </div>
-          </div>
+              <div className={`flex flex-col items-start gap-3 ${winnerCaptionLayout.actions}`}>
+                <a href="/competitions" className="group inline-flex min-h-11 items-center gap-3 text-[10px] uppercase tracking-[0.2em] text-neutral-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-200 motion-reduce:transition-none">
+                  View Competition Results <ArrowRight aria-hidden="true" size={14} className="shrink-0 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transform-none motion-reduce:transition-none" />
+                </a>
+              </div>
+            </figcaption>
+          </figure>
         )}
       </div>
     </section>
@@ -617,12 +620,11 @@ function RequestCtaSection({ theme }: { theme: HomeTheme }) {
       </div>
       <div className="absolute inset-0 bg-neutral-950/70" />
       <div className="relative z-10 text-center max-w-2xl mx-auto">
-        <p className={`text-xs tracking-[0.4em] uppercase ${mutedText} mb-6`}>Ready to shoot?</p>
         <h2 className={`text-3xl md:text-4xl tracking-wider mb-8 ${heading}`} style={{ fontFamily: "'Playfair Display', serif" }}>
           Request a Photographer
         </h2>
         <p className={`${subText} text-sm tracking-wider mb-10 select-text`}>
-          Need photos for your event? Our members shoot film and digital, you choose the aesthetic.
+          Need someone to photograph your event or take your graduation photos?
         </p>
         <a href="/request" className="inline-block px-8 py-3 text-xs tracking-[0.3em] uppercase transition-colors bg-white text-black hover:bg-neutral-200">
           Submit a Request
@@ -663,8 +665,6 @@ export default function Home() {
       <ClubStatsSection clubStats={clubStats} theme={homeTheme} />
       <PastEventsSection events={events} eventsStatus={eventsStatus} theme={homeTheme} />
       <CompetitionTeaserSection compStatus={compStatus} latestComp={latestComp} theme={homeTheme} />
-      <MerchStoreSection theme={homeTheme} />
-      <FollowUpdatesSection theme={homeTheme} />
       <RequestCtaSection theme={homeTheme} />
     </div>
   );

@@ -24,7 +24,7 @@ const pageMeta = {
   hasNextPage: false,
   hasPreviousPage: false,
   page: 1,
-  perPage: 24,
+  perPage: 10,
   total: 0,
   totalPages: 1,
 };
@@ -142,4 +142,39 @@ test("member directory fetches the public paginated profiles endpoint", () => {
   assert.match(membersDirectorySource, /per_page=/);
   assert.match(membersDirectorySource, /normalizeMemberDirectoryResponse/);
   assert.doesNotMatch(membersDirectorySource, /dangerouslySetInnerHTML/);
+  assert.ok(/const MEMBERS_PAGE_SIZE = DASHBOARD_PAGE_SIZE;/.test(membersDirectorySource), "the public directory must request the dashboard's ten-member page size");
+});
+
+test("member pagination shares dashboard controls and announces accurate ranges and boundaries", async () => {
+  const { MembersDirectoryView } = await import("../src/components/MembersDirectory.tsx");
+  const render = (page, overrides = {}) => renderToStaticMarkup(createElement(MembersDirectoryView, {
+    errorMessage: "", loading: false, onPageChange() {}, onRetry() {}, profiles: [],
+    meta: { ...pageMeta, page, total: 23, totalPages: 3, hasPreviousPage: page > 1, hasNextPage: page < 3 },
+    ...overrides,
+  }));
+  const first = render(1);
+  assert.match(first, /<nav aria-label="Members pagination"/);
+  assert.match(first, /Page 1 of 3/);
+  assert.match(first, /1–10 of 23/);
+  assert.match(first, /<button[^>]*disabled=""[^>]*>Previous/);
+  assert.match(first, /aria-label="Go to page 1" aria-current="page"/);
+  assert.match(render(2), /11–20 of 23/);
+  const last = render(3);
+  assert.match(last, /21–23 of 23/);
+  assert.match(last, /<button[^>]*disabled=""[^>]*>Next/);
+  assert.match(render(1, { meta: { ...pageMeta, total: 1 } }), /1–1 of 1/);
+  for (const overrides of [{ loading: true }, { errorMessage: "Could not load members." }, { meta: pageMeta }]) {
+    assert.doesNotMatch(render(1, overrides), /aria-label="Members pagination"/);
+  }
+});
+
+test("directory metadata falls back to ten members per page while respecting server pagination", async () => {
+  const { normalizeMemberDirectoryResponse } = await import("../src/lib/member-directory.ts");
+  const fallback = normalizeMemberDirectoryResponse({ profiles: [], meta: { total: 23 } });
+  assert.equal(fallback.meta.perPage, 10);
+  assert.equal(fallback.meta.totalPages, 3);
+  const serverPage = normalizeMemberDirectoryResponse({ profiles: [], meta: { page: 2, perPage: 5, total: 23 } });
+  assert.equal(serverPage.meta.perPage, 5);
+  assert.equal(serverPage.meta.totalPages, 5);
+  assert.equal(serverPage.meta.page, 2);
 });

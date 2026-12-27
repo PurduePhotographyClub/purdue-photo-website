@@ -110,7 +110,7 @@ test("public gallery exposes every supported tag as a server-backed filter", () 
 test("gallery cards show only the primary tag", () => {
   const publicCards = publicGallerySource.slice(
     publicGallerySource.indexOf("visibleImages.map"),
-    publicGallerySource.indexOf('aria-label="Gallery pagination"'),
+    publicGallerySource.indexOf("export default function Gallery"),
   );
   const memberGrid = memberGallerySource.slice(
     memberGallerySource.indexOf("function GalleryPhotoGrid"),
@@ -161,11 +161,13 @@ test("public gallery page changes focus and scroll the announced results region"
   assert.match(publicGallerySource, /tabIndex=\{-1\}/);
   assert.match(publicGallerySource, new RegExp(`${resultsRef}\\.current\\?\\.focus\\(`));
   assert.match(publicGallerySource, new RegExp(`${resultsRef}\\.current\\?\\.scrollIntoView\\(`));
-  assert.match(publicGallerySource, /role="status"/);
-  assert.match(publicGallerySource, /aria-live="polite"/);
+  assert.match(sharedPagerSource, /role="status"/);
+  assert.match(sharedPagerSource, /aria-live="polite"/);
+  assert.match(publicGallerySource, /page=\{meta\.page\}/);
+  assert.match(publicGallerySource, /totalPages=\{meta\.totalPages\}/);
   assert.match(
-    publicGallerySource,
-    /(?:Gallery )?[Pp]age \{meta\.page\} (?:of|\/) \{meta\.totalPages\}/,
+    sharedPagerSource,
+    /Page \{page\} of \{totalPages\}/,
     "screen readers need the selected gallery page and total page count",
   );
 });

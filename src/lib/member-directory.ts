@@ -1,3 +1,4 @@
+import { DASHBOARD_PAGE_SIZE } from "./dashboard-pagination.ts";
 import {
   PROFILE_AVATAR_POSITION_MAX,
   PROFILE_AVATAR_POSITION_MIN,
@@ -129,7 +130,7 @@ function normalizeProfile(value: unknown): MemberDirectoryProfile | null {
 function normalizeMeta(value: unknown, visibleCount: number): MemberDirectoryMeta {
   const meta = isRecord(value) ? value : {};
   const page = readPositiveInteger(meta.page, 1);
-  const perPage = readPositiveInteger(meta.perPage, 24);
+  const perPage = readPositiveInteger(meta.perPage, DASHBOARD_PAGE_SIZE);
   const total = readNonNegativeInteger(meta.total, visibleCount);
   const totalPages = readPositiveInteger(meta.totalPages, Math.max(1, Math.ceil(total / perPage)));
 

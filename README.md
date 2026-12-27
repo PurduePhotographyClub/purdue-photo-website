@@ -72,6 +72,16 @@ npm install
 npm run dev
 ```
 
+The website runs locally at `http://localhost:4321` and connects to the deployed
+API Worker through the `API_WORKER` service binding, configured with
+`"remote": true` in `wrangler.jsonc`. Authenticate with `npx wrangler login` if
+Wrangler requests Cloudflare access. API requests use the deployed API and its data.
+
+Set `WEBSITE_PROXY_INTERNAL_TOKEN` in the local `.dev.vars` file to the value
+shared by the deployed website and API Workers. A missing or outdated token causes
+API requests to return `403` with `internal_token_required`, even when the remote
+binding is connected. Cloudflare login does not download deployed secret values.
+
 Use the Wrangler preview script when checking service-binding behavior:
 
 ```sh
