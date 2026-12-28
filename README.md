@@ -77,6 +77,10 @@ API Worker through the `API_WORKER` service binding, configured with
 `"remote": true` in `wrangler.jsonc`. Authenticate with `npx wrangler login` if
 Wrangler requests Cloudflare access. API requests use the deployed API and its data.
 
+The Astro adapter enables remote bindings for local development. Production builds
+and CI prerender locally without a Cloudflare login or API token. The deployed
+website still connects to the API Worker through its service binding.
+
 Set `WEBSITE_PROXY_INTERNAL_TOKEN` in the local `.dev.vars` file to the value
 shared by the deployed website and API Workers. A missing or outdated token causes
 API requests to return `403` with `internal_token_required`, even when the remote
