@@ -105,6 +105,11 @@ npm run verify
 
 CI runs install, typecheck, production build, React Doctor, and dependency/security checks.
 
+The scoped `svgo` dependency overrides keep its selector stack on patched
+`css-select`, `css-what`, and `domutils` releases. Keep these overrides until
+SVGO's own dependency ranges include the patched stack. The SVG dependency tests
+check locked versions, stylesheet inlining, and gradient references.
+
 ## Project Map
 
 ```text
