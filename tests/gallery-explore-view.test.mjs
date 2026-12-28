@@ -13,6 +13,7 @@ const galleryHelperSources = await Promise.all(
   galleryHelperNames.map((name) => readFile(new URL(name, galleryLibDirectory), "utf8")),
 );
 const galleryExploreSource = [publicGallerySource, ...galleryHelperSources].join("\n");
+const sharedPagerSource = await readFile(new URL("../src/components/dashboard/DashboardPagination.tsx", import.meta.url), "utf8");
 
 function assertSourceMatch(source, pattern, message) {
   assert.ok(pattern.test(source), message);
@@ -137,10 +138,10 @@ test("recent and discovery lanes are labelled regions without shrinking existing
     /<section[^>]+aria-labelledby=["'{][^>]*>[\s\S]*Discover/,
     "Discover needs a labelled section",
   );
-  assertSourceMatch(publicGallerySource, /aria-label="Gallery pagination"/, "pagination must keep its accessible label");
+  assertSourceMatch(publicGallerySource, /ariaLabel="Gallery pagination"/, "pagination must keep its accessible label");
   assertSourceMatch(publicGallerySource, /aria-pressed=\{filter === cat\}/, "filters must keep their pressed state");
   assertSourceMatch(publicGallerySource, /min-h-11/, "gallery controls must keep 44px minimum height targets");
-  assertSourceMatch(publicGallerySource, /min-w-11/, "gallery controls must keep 44px minimum width targets");
+  assertSourceMatch(sharedPagerSource, /min-w-11/, "gallery controls must keep 44px minimum width targets");
 });
 
 test("compact recent cards keep rich metadata in discovery and the lightbox", () => {

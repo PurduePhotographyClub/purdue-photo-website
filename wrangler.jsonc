@@ -29,7 +29,8 @@
   "services": [
     {
       "binding": "API_WORKER",
-      "service": "purdue-photography-club-api"
+      "service": "purdue-photography-club-api",
+      "remote": true
     }
   ]
 }

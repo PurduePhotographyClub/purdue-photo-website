@@ -119,7 +119,7 @@ test("home winner spotlight uses native ratio and a clear result hierarchy", () 
   assert.match(homeSource, /Winner Spotlight/);
   assert.match(homeSource, /<h3[\s\S]*?latestComp\.winnerTitle/);
   assert.match(homeSource, /By \{latestComp\.winner\}/);
-  assert.match(homeSource, /Theme:.*latestComp\.theme/);
+  assert.doesNotMatch(homeSource, /Theme:.*latestComp\.theme/);
   assert.match(homeSource, /View Competition Results/);
   assert.match(homeSource, /width=\{getValidImageDimension\(latestComp\.width\)\}/);
   assert.match(homeSource, /height=\{getValidImageDimension\(latestComp\.height\)\}/);
@@ -133,9 +133,9 @@ test("competition image sizes stay accurate for orientation and legacy dimension
   assert.equal(dimensions.getCompetitionWinnerSizes(1, "landscape"), "(min-width: 1280px) 1280px, 100vw");
   assert.equal(dimensions.getCompetitionWinnerSizes(1, "unknown"), "(min-width: 768px) 672px, 100vw");
   assert.equal(dimensions.getCompetitionWinnerSizes(2, "portrait"), "(min-width: 1280px) 632px, (min-width: 768px) 50vw, 100vw");
-  assert.equal(dimensions.getHomeCompetitionWinnerSizes("portrait"), "(min-width: 768px) 384px, 100vw");
-  assert.equal(dimensions.getHomeCompetitionWinnerSizes("landscape"), "(min-width: 1024px) 512px, (min-width: 768px) 50vw, 100vw");
-  assert.equal(dimensions.getHomeCompetitionWinnerSizes("unknown"), "(min-width: 1024px) 512px, (min-width: 768px) 50vw, 100vw");
+  assert.equal(dimensions.getHomeCompetitionWinnerSizes("portrait"), "(min-width: 768px) 24rem, calc(100vw - 3rem)");
+  assert.equal(dimensions.getHomeCompetitionWinnerSizes("landscape"), "(min-width: 768px) min(42rem, calc(100vw - 3rem)), calc(100vw - 3rem)");
+  assert.equal(dimensions.getHomeCompetitionWinnerSizes("unknown"), "(min-width: 768px) min(42rem, calc(100vw - 3rem)), calc(100vw - 3rem)");
   assert.equal(dimensions.getImageOrientation(null, null), "unknown");
   assert.match(imageDimensionsSource, /Legacy null rows prioritize no letterbox over perfect zero-CLS/);
 });

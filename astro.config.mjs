@@ -5,7 +5,9 @@ import cloudflare from '@astrojs/cloudflare';
 
 export default defineConfig({
   site: 'https://purduephotoclub.org',
-  adapter: cloudflare(),
+  adapter: cloudflare({
+    remoteBindings: process.env.NODE_ENV === 'development' && process.env.CI !== 'true',
+  }),
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],

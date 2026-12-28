@@ -12,11 +12,13 @@ import {
 } from "@/lib/events";
 import { findFilmEvent } from "@/lib/film-event";
 import { useEventClock } from "@/hooks/useEventClock";
-import { fetchPublicJson, PUBLIC_EVENTS_SWR_OPTIONS } from "@/lib/http";
+import { PUBLIC_EVENTS_SWR_OPTIONS } from "@/lib/http";
+import { fetchAllEventRows } from "@/lib/event-list-fetch";
+import EventList, { EventListHeader } from "@/components/events/EventList";
 import EventPhotoGalleryDialog from "@/components/events/EventPhotoGalleryDialog";
 
 export default function EventsPage() {
-  const { data: eventRows, error, mutate } = useSWR<Record<string, unknown>[]>("/api/events?limit=100&include=photo-summary", fetchPublicJson, PUBLIC_EVENTS_SWR_OPTIONS);
+  const { data: eventRows, error, mutate } = useSWR<Record<string, unknown>[]>("/api/events?limit=100&include=photo-summary", fetchAllEventRows, PUBLIC_EVENTS_SWR_OPTIONS);
   const events = useMemo(() => (eventRows ?? []).map(normalizeEvent), [eventRows]);
   const status = getEventLoadStatus(eventRows, error);
   const hasRefreshError = Boolean(eventRows && error);
@@ -28,7 +30,7 @@ export default function EventsPage() {
 
   return (
     <div className="min-h-screen overflow-x-hidden">
-      <section className="relative overflow-hidden border-b border-neutral-800 px-6 py-20 md:py-28">
+      <section className="relative z-[31] overflow-hidden border-b border-neutral-800 bg-neutral-950 px-6 py-20 md:py-28">
         <div className="absolute top-0 left-0 right-0 h-32 z-10 bg-gradient-to-b from-neutral-950 to-transparent" />
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.08]"
@@ -38,14 +40,13 @@ export default function EventsPage() {
             backgroundSize: "72px 72px",
           }}
         />
-        <div className={`relative mx-auto grid max-w-7xl gap-10 ${nextEvent ? "lg:grid-cols-[0.95fr_1.05fr] lg:items-end" : "lg:max-w-4xl"}`}>
+        <div className={`relative mx-auto grid max-w-7xl gap-10 ${nextEvent ? "lg:grid-cols-[0.95fr_1.05fr] lg:items-end" : ""}`}>
           <div aria-live="polite">
-            <p className="mb-4 text-xs uppercase tracking-[0.4em] text-neutral-500">Club Calendar</p>
             <h1 className="text-5xl tracking-wider text-neutral-100 md:text-7xl" style={{ fontFamily: "'Playfair Display', serif" }}>
               Events
             </h1>
             <p className="mt-5 max-w-xl text-sm leading-relaxed tracking-wider text-neutral-400 select-text">
-              Photo walks, darkroom nights, critiques, socials, and member photo nights.
+              See what’s happening at PPC
             </p>
           </div>
 
@@ -59,7 +60,7 @@ export default function EventsPage() {
 
       <section id="upcoming-events" className="border-b border-neutral-800 px-6 py-20">
         <div className="mx-auto max-w-7xl">
-          <SectionHeader eyebrow="Live Roll" title="Upcoming Events" count={upcoming.length} />
+          {(status !== "loaded" || upcoming.length === 0) && <EventListHeader title="Upcoming Events" count={upcoming.length} />}
 
           {hasRefreshError && (
             <div role="status" className="mb-6 flex flex-col gap-3 border border-amber-900/60 bg-amber-950/10 p-4 text-xs text-amber-200 sm:flex-row sm:items-center sm:justify-between">
@@ -77,19 +78,23 @@ export default function EventsPage() {
           ) : upcoming.length === 0 ? (
             <EmptyState title="No upcoming events" message="The calendar is clear for now." />
           ) : (
-            <div className="grid gap-1 md:grid-cols-2 xl:grid-cols-3">
-              {upcoming.map((event, index) => (
-                <TimelineEvent key={event.id} event={event} index={index} now={now} featured={index === 0} />
-              ))}
-              <DiscordInfoCard />
-            </div>
+            <EventList title="Upcoming Events" events={upcoming}>
+              {(items, startIndex) => (
+                <div className="grid gap-1 md:grid-cols-2 xl:grid-cols-3">
+                  {items.map((event, index) => (
+                    <TimelineEvent key={event.id} event={event} index={startIndex + index} now={now} featured={startIndex + index === 0} />
+                  ))}
+                  <DiscordInfoCard />
+                </div>
+              )}
+            </EventList>
           )}
         </div>
       </section>
 
       <section className="px-6 py-20">
         <div className="mx-auto max-w-7xl">
-          <SectionHeader eyebrow="Archive" title="Past Events" count={past.length} />
+          {(status !== "loaded" || past.length === 0) && <EventListHeader title="Past Events" count={past.length} />}
 
           {status === "loading" ? (
             <LoadingRows count={4} compact />
@@ -98,11 +103,15 @@ export default function EventsPage() {
           ) : past.length === 0 ? (
             <EmptyState title="No past events yet" message="Past events will appear here after they end." />
           ) : (
-            <div className="grid gap-1 md:grid-cols-2 xl:grid-cols-3">
-              {past.map((event, index) => (
-                <ArchiveEvent key={event.id} event={event} index={index} onOpenPhotos={setGalleryEvent} />
-              ))}
-            </div>
+            <EventList title="Past Events" events={past}>
+              {(items, startIndex) => (
+                <div className="grid gap-1 md:grid-cols-2 xl:grid-cols-3">
+                  {items.map((event, index) => (
+                    <ArchiveEvent key={event.id} event={event} index={startIndex + index} onOpenPhotos={setGalleryEvent} />
+                  ))}
+                </div>
+              )}
+            </EventList>
           )}
         </div>
       </section>
@@ -123,7 +132,7 @@ function NextEvent({ event, now }: { event: WebsiteEvent; now: Date }) {
   const parts = formatEventDay(event.date);
 
   return (
-    <a href="#upcoming-events" className="group grid gap-5 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-neutral-400 md:grid-cols-[120px_1fr]">
+    <a href="#upcoming-events" className="group grid min-w-0 gap-5 [overflow-wrap:anywhere] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-neutral-400 md:grid-cols-[120px_1fr]">
       <div className="relative flex min-h-40 flex-col items-center justify-center border border-neutral-700 bg-neutral-950">
         {isLive ? (
           <span className="absolute right-3 top-3 flex size-3" aria-hidden="true">
@@ -136,7 +145,7 @@ function NextEvent({ event, now }: { event: WebsiteEvent; now: Date }) {
         <span className="text-5xl tracking-wider text-neutral-100" style={{ fontFamily: "'Playfair Display', serif" }}>{parts.day}</span>
         <span className="mt-1 text-[10px] uppercase tracking-[0.3em] text-neutral-500">{parts.month}</span>
       </div>
-      <div className="flex min-h-40 flex-col justify-center border border-neutral-900 bg-black/20 p-6">
+      <div className="flex min-h-40 min-w-0 flex-col justify-center border border-neutral-800 bg-neutral-950 p-6">
         <p className="mb-3 flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-amber-300">
           <Radio size={12} /> {isLive ? "Happening Now" : "Next Event"}
         </p>
@@ -148,27 +157,13 @@ function NextEvent({ event, now }: { event: WebsiteEvent; now: Date }) {
   );
 }
 
-function SectionHeader({ count, eyebrow, title }: { count: number; eyebrow: string; title: string }) {
-  return (
-    <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-      <div>
-        <p className="mb-3 text-xs uppercase tracking-[0.35em] text-neutral-500">{eyebrow}</p>
-        <h2 className="text-3xl tracking-wider text-neutral-100 md:text-4xl" style={{ fontFamily: "'Playfair Display', serif" }}>{title}</h2>
-      </div>
-      <span className="w-fit border border-neutral-800 px-3 py-2 text-[10px] uppercase tracking-[0.25em] text-neutral-500">
-        {count} {count === 1 ? "event" : "events"}
-      </span>
-    </div>
-  );
-}
-
 function TimelineEvent({ event, featured, index, now }: { event: WebsiteEvent; featured?: boolean; index: number; now: Date }) {
   const parts = formatEventDay(event.date);
   const isLive = getEventStatus(event, now) === "live";
   const isSpecialFilmEvent = Boolean(findFilmEvent([event]));
 
   return (
-    <article className={`group relative flex min-h-72 flex-col overflow-hidden border border-neutral-800 bg-white/[0.02] p-5 transition-colors hover:border-neutral-600 ${featured ? "md:col-span-2 xl:col-span-2 md:min-h-80 md:p-7" : ""}`}>
+    <article className={`group relative z-[31] flex min-h-72 min-w-0 flex-col overflow-hidden border border-neutral-800 bg-neutral-950 p-5 [overflow-wrap:anywhere] transition-colors hover:border-neutral-600 ${featured ? "md:col-span-2 xl:col-span-2 md:min-h-80 md:p-7" : ""}`}>
       <div
         className="pointer-events-none absolute inset-x-0 top-0 h-2 opacity-30"
         style={{
@@ -201,7 +196,7 @@ function TimelineEvent({ event, featured, index, now }: { event: WebsiteEvent; f
 
 function DiscordInfoCard() {
   return (
-    <aside className="group flex min-h-72 flex-col justify-between border border-neutral-800 bg-white/[0.02] p-5 transition-colors hover:border-neutral-600">
+    <aside className="group relative z-[31] flex min-h-72 min-w-0 flex-col justify-between border border-neutral-800 bg-neutral-950 p-5 [overflow-wrap:anywhere] transition-colors hover:border-neutral-600">
       <div>
         <div className="mb-10 flex size-14 items-center justify-center border border-neutral-800 bg-black/30 text-neutral-500">
           <CalendarDays size={20} strokeWidth={1.3} />
@@ -224,14 +219,14 @@ function ArchiveEvent({ event, index, onOpenPhotos }: { event: WebsiteEvent; ind
   const isSpecialFilmEvent = Boolean(findFilmEvent([event]));
 
   return (
-    <article className="group flex min-h-56 flex-col overflow-hidden border border-neutral-800 bg-white/[0.02] transition-colors hover:border-neutral-600">
+    <article className="group relative z-[31] flex min-h-56 min-w-0 flex-col overflow-hidden border border-neutral-800 bg-neutral-950 [overflow-wrap:anywhere] transition-colors hover:border-neutral-600">
       {coverSrc && (
         <button type="button" onClick={() => onOpenPhotos(event)} aria-label={`View ${event.photoCount} photos from ${event.title}`} className="relative block aspect-[16/9] w-full overflow-hidden text-left focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-[-1px] focus-visible:outline-neutral-300">
           <img src={coverSrc} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100" loading="lazy" decoding="async" />
           <span className="absolute bottom-3 right-3 bg-black/80 px-3 py-2 text-[9px] uppercase tracking-[0.18em] text-neutral-200">{event.photoCount} {event.photoCount === 1 ? "photo" : "photos"}</span>
         </button>
       )}
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex min-w-0 flex-1 flex-col p-5">
       <div className="mb-10 flex items-start justify-between gap-4">
         <div className="flex size-14 flex-col items-center justify-center border border-neutral-800 bg-black/30">
           <span className="text-xl tracking-wider text-neutral-100" style={{ fontFamily: "'Playfair Display', serif" }}>{parts.day}</span>
@@ -270,7 +265,9 @@ function LoadingRows({ compact = false, count }: { compact?: boolean; count: num
   return (
     <div className={`grid gap-1 ${compact ? "md:grid-cols-2 xl:grid-cols-3" : ""}`}>
       {Array.from({ length: count }).map((_, index) => (
-        <div key={index} className="h-44 animate-pulse border border-neutral-800 bg-neutral-900/70" />
+        <div key={index} className="relative z-[31] h-44 overflow-hidden border border-neutral-800 bg-neutral-950">
+          <div className="h-full bg-neutral-900 motion-safe:animate-pulse" />
+        </div>
       ))}
     </div>
   );
@@ -278,7 +275,7 @@ function LoadingRows({ compact = false, count }: { compact?: boolean; count: num
 
 function EmptyState({ message, onRetry, title }: { message: string; onRetry?: () => void; title: string }) {
   return (
-    <div className="border border-neutral-800 bg-white/[0.02] p-8 text-center">
+    <div className="relative z-[31] min-w-0 border border-neutral-800 bg-neutral-950 p-8 text-center [overflow-wrap:anywhere]">
       <p className="mb-2 text-sm tracking-wider text-neutral-300">{title}</p>
       <p className="text-xs tracking-wider text-neutral-600">{message}</p>
       {onRetry && (
